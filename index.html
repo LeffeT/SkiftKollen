@@ -58,6 +58,7 @@ body:has(dialog[open]){overflow:hidden}
 .slot[aria-current]:after{content:"";grid-column:2/-1;height:6px;border-radius:6px;background:linear-gradient(to right,var(--ink) var(--progress),#12354a18 var(--progress))}
 .slot[aria-current] small:after{content:" · Nu";color:var(--ink);font-weight:bold}
 @media(max-width:360px){.slot[aria-current]{gap:6px;padding:10px 4px}}
+nav#choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#choices button{padding-inline:1px;white-space:nowrap}@media(max-width:359px){#choices button{font-size:14px}}
 </style>
 <main><a href="schema.html" style="float:right;color:#07695e;font-weight:650;font-size:15px;padding:8px 0;text-decoration:none">Lagschema →</a><h1>◷ Skift<span>kollen</span></h1>
 <section>Skiftlängd<nav id="choices"></nav>
@@ -71,12 +72,13 @@ body:has(dialog[open]){overflow:hidden}
 <dialog id="personal" aria-labelledby="who"><div id="sheet"><button id="back" onclick="closeSchedule()">← Tillbaka till gruppen</button><div id="plan"></div></div></dialog>
 <script>
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0')
+const shiftLengths=[420,450,480,600,720]
 let lengthMin=720,person=0
 const shiftKey='skiftkollen.shift'
 function restoreShift(){
  try{
   const saved=JSON.parse(localStorage.getItem(shiftKey))
-  if([420,450,600,720].includes(saved?.lengthMin))lengthMin=saved.lengthMin
+  if(shiftLengths.includes(saved?.lengthMin))lengthMin=saved.lengthMin
   if(/^([01]\d|2[0-3]):[0-5]\d$/.test(saved?.start))$('start').value=saved.start
  }catch{}
 }
@@ -140,7 +142,7 @@ a.at(-1).end=t+1
 return {a,total}}
 function render(){
 let dot=b=>'<i class="'+(b?'work':'free')+'"></i>'
-$('choices').innerHTML=[420,450,600,720].map(m=>'<button class="'+(m===lengthMin?'active':'')+'" onclick="lengthMin='+m+';saveShift();render()">'+String(m/60).replace('.',',')+' h</button>').join('')
+$('choices').innerHTML=shiftLengths.map(m=>'<button class="'+(m===lengthMin?'active':'')+'" onclick="lengthMin='+m+';saveShift();render()">'+String(m/60).replace('.',',')+' h</button>').join('')
 let n=+$('count').value,r=+$('rest').value,w=+$('minutes').value,L=lengthMin,s=$('start').valueAsNumber/60000
 $('result').innerHTML=''
 if([...document.querySelectorAll('input:not(#staff)')].some(x=>!x.validity.valid)){$('note').textContent='Ange starttid, 1–40 personer, 1–720 min jobb och 0–1 440 min ledigt i hela minuter.';return}
