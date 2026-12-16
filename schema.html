@@ -1,0 +1,52 @@
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lagschema · Skiftkollen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff5f5;color:#12354a;font:16px system-ui;font-variant-numeric:tabular-nums}main{max-width:760px;margin:auto;padding:20px 12px 50px}a{color:#056859;font-weight:650;text-decoration:none}h1{font-size:30px;letter-spacing:-1px;margin:12px 0}article,details{background:white;border-radius:20px;overflow:hidden;margin-bottom:14px;box-shadow:0 4px 16px #10384b08}header{background:linear-gradient(115deg,#11344b,#145364);color:white;padding:16px;text-align:center}nav{display:flex;align-items:center;justify-content:space-between}button,select{cursor:pointer;color:inherit;font:inherit;border:none;border-radius:12px;background:none}button{background:#ffffff19;width:44px;height:44px;font-size:24px}button:disabled{opacity:.3}select{font-size:23px;font-weight:700;padding:5px}option{color:#12354a;background:white}header small{display:block;color:#c2eee9;margin-top:6px}table{width:100%;border-spacing:5px;table-layout:fixed;padding:5px}th,td{border-radius:10px;padding:10px 0;text-align:center}th:first-child{width:25%;text-align:left;padding-left:4px;font-size:14px}thead th:nth-child(2){background:#ffdf62}thead th:nth-child(3){background:#87d4a9}td:nth-child(2){background:#fff5cb}td:nth-child(3){background:#e0f6ea}td.off{background:#f4f7f8;color:#617583;font-size:14px}td small{display:block;font-size:clamp(12px,3.4vw,15px);margin-top:3px}summary{cursor:pointer;padding:16px;font-weight:700}#overview{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:0 12px 12px}#overview button{font-size:14px;width:auto;background:#edf4f5;font-weight:650}#overview [aria-current=true]{background:#12354a;color:white}p{font-size:14px;line-height:1.55;margin:10px 14px}#legend{display:grid;grid-template-columns:repeat(2,1fr);padding:0 15px 15px;gap:12px}#legend small{display:block}footer{font-size:14px;color:#496374;text-align:center}
+.hours{display:block;font-size:14px;font-weight:650;margin-top:3px;color:#245265}
+tfoot td{font-weight:750;font-size:18px}tfoot td:nth-child(2){background:#ffdf62}tfoot td:nth-child(3){background:#87d4a9}
+article p{font-size:13px;text-align:center;margin:0 10px 14px}
+</style>
+<main><a href="./">← Skiftkollen</a><h1>Lagschema</h1>
+<article><header><nav><button id=prev aria-label="Föregående vecka">‹</button><select id=week aria-label="Välj vecka"></select><button id=next aria-label="Nästa vecka">›</button></nav><small id=same></small></header>
+<table aria-label="Veckans arbetspass"><thead><tr><th>Dag</th><th>Lag 1</th><th>Lag 2</th></tr></thead><tbody id=days></tbody><tfoot><tr id="sum"></tr></tfoot></table><p>Tiderna är beräknade utan rastavdrag.</p></article>
+<details open><summary>Alla veckor</summary><div id=overview></div></details>
+<details><summary>Skifttider</summary><div id=legend></div></details>
+<footer>Vecka 44–53 och 1–30 · Nattpass visas på startdagen.</footer></main>
+<script>
+const $=id=>document.getElementById(id)
+const codes={F:['FM','07:00–14:00'],X:['FM 1','07:00–15:00'],D:['FM12','06:00–18:00'],E:['EM','14:00–00:00'],N:['NATT12','18:00–06:00'],S:['NATT 7,5','18:00–01:30']}
+const rotation=[['EEEE','FFFFF'],['FFFFF','EEEE'],['NNS','DDD'],['FFFFX','EEEE'],['EEEE','FFFFX'],['FFFFF','EEEE'],['EEEE','FFFFF'],['DDD','NNS'],['EEEE','FFFFX'],['FFFFX','EEEE']]
+const weeks=Array.from({length:40},(_,i)=>i<10?44+i:i-9)
+const names=['Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag','Söndag']
+function hours(range){
+ const [a,b]=range.split('–').map(x=>{const [h,m]=x.split(':').map(Number);return h*60+m})
+ return ((b-a+1440)%1440)/60
+}
+const fmt=h=>String(h).replace('.',',')+' h'
+const badge=t=>'<span class="hours">'+fmt(hours(t))+'</span>'
+function cell(k){return k?'<td><b>'+codes[k][0]+'</b><small>'+codes[k][1]+'</small>'+badge(codes[k][1])+'</td>':'<td class=off>Ledig</td>'}
+function show(i){
+ const pair=rotation[i%10]
+ $('week').selectedIndex=i
+ $('prev').disabled=i===0
+ $('next').disabled=i===39
+ $('days').innerHTML=names.map((day,d)=>'<tr><th scope=row>'+day+'</th>'+pair.map(team=>cell(team[d])).join('')+'</tr>').join('')
+ $('sum').innerHTML='<th scope=row>Totalt</th>'+pair.map(team=>'<td>'+fmt([...team].reduce((sum,k)=>sum+hours(codes[k][1]),0))+'</td>').join('')
+ $('same').textContent='Samma schema vecka '+weeks.filter((w,j)=>j!==i&&j%10===i%10).join(', ')
+ Array.from($('overview').children).forEach((el,j)=>el.setAttribute('aria-current',i===j))
+}
+weeks.forEach((w,i)=>{
+ $('week').add(new Option('Vecka '+w,i))
+ const b=document.createElement('button')
+ b.textContent='v. '+w
+ b.onclick=()=>{show(i);window.scrollTo(0,0)}
+ $('overview').append(b)
+})
+$('week').onchange=e=>show(e.target.selectedIndex)
+$('prev').onclick=()=>show($('week').selectedIndex-1)
+$('next').onclick=()=>show($('week').selectedIndex+1)
+$('legend').innerHTML=Object.values(codes).map(([k,t])=>'<div><b>'+k+'</b><small>'+t+'</small>'+badge(t)+'</div>').join('')
+const now=new Date(),date=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))
+date.setUTCDate(date.getUTCDate()+4-(date.getUTCDay()||7))
+const current=Math.ceil(((date-Date.UTC(date.getUTCFullYear(),0,1))/86400000+1)/7)
+show(Math.max(0,weeks.indexOf(current)))
+</script></html>
