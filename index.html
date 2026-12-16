@@ -1,0 +1,214 @@
+<!doctype html><html lang=sv><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Skiftkollen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#16344a;font:16px system-ui;font-variant-numeric:tabular-nums}main{max-width:780px;margin:auto;padding:20px 14px}h1{font-size:26px;letter-spacing:-1px;margin:0 0 18px}h1 span{color:#008474}section,header{padding:18px;border-radius:20px;background:white;margin-bottom:14px}header{background:#12354a;color:white}h2{font-size:19px;margin:0 0 12px}strong{font-size:29px;display:block;margin:6px 0}small,p,label{font-size:14px}p{line-height:1.55;margin:10px 0 0}nav,.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}nav{margin:8px 0 15px}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #cddbe0;border-radius:10px;padding:10px 5px;width:100%;min-width:0;cursor:pointer}label{min-width:0}input,select{display:block;font-size:16px;margin-top:5px;height:45px}button.active{background:#12354a;color:white}details{margin-top:14px}summary{cursor:pointer;font-size:14px;color:#07695e}details .grid{margin-top:12px;grid-template-columns:1fr 1fr}.row{display:block;text-align:left;border:0;padding:12px 9px;margin:4px 0}.chosen{background:#eff6fa;outline:1px solid #abc8d5}.line{display:flex;justify-content:space-between;align-items:center;gap:6px}.track{display:flex;overflow:hidden;border-radius:6px;height:15px;margin-top:8px}.work,.free{background:#137baf}.free{background:#91e2c6}i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}em{font-style:normal;color:#99efd1}.period{padding:11px 0;border-top:1px solid #e7eef0} @media(max-width:550px){.grid{grid-template-columns:1fr 1fr}section,header{padding:14px}.row{font-size:14px}small{font-size:13px}}
+.grid,.times{grid-template-columns:repeat(2,1fr);margin-top:12px}details button{align-self:end;background:#12354a;color:white}
+.summary{display:block;background:#12354a;color:white;text-align:left;border:none;border-radius:20px;padding:17px;margin-bottom:14px}
+.summary footer{border-top:1px solid #ffffff36;margin-top:14px;padding-top:12px;color:#99efd1;font-weight:650}
+dialog{border:none;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#f1f5f6;color:inherit;overscroll-behavior:contain}
+body:has(dialog[open]){overflow:hidden}
+#sheet{max-width:620px;margin:auto;padding:0 14px 30px}
+#back{position:sticky;top:0;z-index:1;background:#f1f5f6;text-align:left;border:0;padding:17px 0;font-weight:650;color:#106551;border-radius:0}
+#sheet header{padding:20px;background:linear-gradient(115deg,#11344b,#145364)}
+#sheet h1{margin:0;font-size:24px}
+#sheet strong{font-size:clamp(21px,6vw,29px);margin:14px 0}
+#sheet .track{height:13px;margin:17px 0 8px}
+#sheet .work{background:#49b6f1}
+.slot{display:grid;grid-template-columns:5px 1fr auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #e6edf0}
+.slot:before{content:"";background:#137baf;border-radius:6px;align-self:stretch}
+.slot.off:before{background:#50cba6}
+.slot b{display:block;font-size:clamp(17px,5vw,21px)}
+.slot small{color:#516779}
+.slot span{font-size:14px;font-weight:700;background:#e2f2fc;color:#095784;border-radius:20px;padding:6px 12px}
+.off span{background:#d9f8ed;color:#085f48}
+#names summary{font-weight:650;padding:12px;background:#e4f6f1;border-radius:10px}
+#names input{padding-left:10px}
+#names button{margin-top:12px}
+#who,.row b:first-child,.summary b{overflow-wrap:anywhere;min-width:0}
+.row small,.row b:last-child,#who+b{flex-shrink:0}
+@media(max-width:480px){.row .line{flex-wrap:wrap}.row b:first-child{flex-basis:100%}}
+
+#rail{position:relative}
+#needle{position:absolute;top:-5px;height:23px;width:3px;transform:translateX(-50%);background:white;box-shadow:0 0 0 1px #12354a88;border-radius:4px}
+#needle:before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-4px;width:9px;height:9px;border-radius:50%;background:#ffbc53;border:2px solid white}
+#liveBox{border-radius:14px;padding:13px;margin:0 0 12px;background:#e6f5ff;color:#075984}
+#liveBox.off{background:#dff8ef;color:#075e48}
+#liveBox.idle{background:#eff4f6;color:#425969}
+#liveBox .line{flex-wrap:wrap}
+#liveBox .line+.line{font-size:14px;margin-top:6px}
+#statusNow:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin:0 9px 2px 3px;box-shadow:0 0 0 4px #ffffff90}
+#localTime{color:#486272;font-size:16px}
+.slot[aria-current]{background:#f2f9ff;border-radius:12px;padding:12px 9px;border-color:transparent;--ink:#137baf}
+.slot.off[aria-current]{background:#effbf7;--ink:#129977}
+.slot[aria-current] span{font-size:13px;padding:6px 9px}
+.slot[aria-current]:after{content:"";grid-column:2/-1;height:6px;border-radius:6px;background:linear-gradient(to right,var(--ink) var(--progress),#12354a18 var(--progress))}
+.slot[aria-current] small:after{content:" · Nu";color:var(--ink);font-weight:bold}
+@media(max-width:360px){.slot[aria-current]{gap:6px;padding:10px 4px}}
+</style>
+<main><a href="schema.html" style="float:right;color:#07695e;font-weight:650;font-size:15px;padding:8px 0;text-decoration:none">Lagschema →</a><h1>◷ Skift<span>kollen</span></h1>
+<section>Skiftlängd<nav id="choices"></nav>
+<div class=grid><label>Skiftstart<input id=start type=time required value="06:00"></label><label>Min plats<select id=me></select></label><label>Antal personer<input id=count type=number min=1 max=40 required value=5></label></div>
+<details id=names><summary>Namn på personer</summary>
+<div class=grid id=people></div><p id=saved>Namnen sparas automatiskt i den här webbläsaren.</p>
+<button onclick="$('names').open=false">Klar</button></details>
+<div class="grid times"><label>Jobbtid (min)<input type=number inputmode=numeric required min=1 max=720 id=minutes value=60></label><label>Ledig tid (min)<input type=number inputmode=numeric required min=0 max=1440 id=rest value=90></label></div>
+<details><summary>Beräkna ledig tid från bemanning</summary><div class=grid><label>Jobbar samtidigt<input id=staff type=number min=1 max=40 required value=2></label><button onclick="calculate()">Räkna ut ledig tid</button></div><p id=msg></p></details>
+<p id=note></p></section><div id=result aria-live=polite></div></main>
+<dialog id="personal" aria-labelledby="who"><div id="sheet"><button id="back" onclick="closeSchedule()">← Tillbaka till gruppen</button><div id="plan"></div></div></dialog>
+<script>
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0')
+let lengthMin=720,person=0
+const shiftKey='skiftkollen.shift'
+function restoreShift(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(shiftKey))
+  if([420,450,600,720].includes(saved?.lengthMin))lengthMin=saved.lengthMin
+  if(/^([01]\d|2[0-3]):[0-5]\d$/.test(saved?.start))$('start').value=saved.start
+ }catch{}
+}
+function saveShift(){
+ const start=$('start').value
+ if(!start)return
+ try{localStorage.setItem(shiftKey,JSON.stringify({lengthMin,start}))}catch{}
+}
+restoreShift()
+$('start').addEventListener('input',saveShift)
+$('start').addEventListener('change',()=>{saveShift();render()})
+window.addEventListener('pageshow',e=>{if(e.persisted){restoreShift();render()}})
+const key='skiftkollen.names'
+let roster=[]
+try{
+ const data=JSON.parse(localStorage.getItem(key))
+ if(Array.isArray(data))roster=data.map(v=>typeof v==='string'?v:'')
+}catch{}
+function displayName(i){
+ return (roster[i]?.trim()||'Person '+(i+1)).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+}
+function editNames(n){
+ const box=$('people')
+ if(box.childElementCount===n)return
+ box.replaceChildren()
+ for(let i=0;i<n;i++){
+ const label=document.createElement('label'),input=document.createElement('input')
+ label.textContent='Person '+(i+1)
+ input.placeholder='Ange namn'
+ input.maxLength=45
+ input.value=roster[i]||''
+ input.autocomplete='off'
+ input.oninput=()=>{
+ roster[i]=input.value
+ try{localStorage.setItem(key,JSON.stringify(roster))}
+ catch{$('saved').textContent='Namnen kan bara användas tills sidan laddas om.'}
+ render()
+ }
+ label.append(input)
+ box.append(label)
+ }
+}
+function duration(m){return [m>=60?Math.floor(m/60)+' h':'',m%60||!m?m%60+' min':''].filter(Boolean).join(' ')}
+function calculate(){
+let n=+$('count').value,k=+$('staff').value,w=+$('minutes').value
+if(['staff','count','minutes'].some(id=>!$(id).validity.valid)||k>n){$('msg').textContent='Kontrollera antal personer, bemanning och jobbtid.';return}
+let r=w*(n-k)/k
+if(r>1440){$('msg').textContent='Ledigheten blir längre än 1 440 minuter. Välj kortare jobbtid eller högre bemanning.';return}
+$('rest').value=Math.round(r);render()
+$('msg').textContent='Ledig tid har satts till '+duration(Math.round(r))+(r%1?' (avrundat).':'.')
+}
+function schedule(n,r,w,L,i,coverage){
+let a=[],total=0,cycle=w+r,offset=Math.ceil(i*cycle/n)
+for(let t=0;t<L;t++){
+let on=(t-offset+cycle)%cycle<w
+if(on)coverage[t]++
+if(on)total++
+if(a.at(-1)?.on!==on)a.push({on,start:t})
+a.at(-1).end=t+1
+}
+return {a,total}}
+function render(){
+let dot=b=>'<i class="'+(b?'work':'free')+'"></i>'
+$('choices').innerHTML=[420,450,600,720].map(m=>'<button class="'+(m===lengthMin?'active':'')+'" onclick="lengthMin='+m+';saveShift();render()">'+String(m/60).replace('.',',')+' h</button>').join('')
+let n=+$('count').value,r=+$('rest').value,w=+$('minutes').value,L=lengthMin,s=$('start').valueAsNumber/60000
+$('result').innerHTML=''
+if([...document.querySelectorAll('input:not(#staff)')].some(x=>!x.validity.valid)){$('note').textContent='Ange starttid, 1–40 personer, 1–720 min jobb och 0–1 440 min ledigt i hela minuter.';return}
+editNames(n)
+person=Math.min(n-1,person)
+$('me').innerHTML=Array.from({length:n},(_,i)=>'<option value="'+i+'" '+(i===person?'selected':'')+'>'+displayName(i)+'</option>').join('')
+let time=t=>pad(Math.floor((s+t)/60)%24)+':'+pad((s+t)%60)
+let coverage=Array(L).fill(0)
+let rows=Array.from({length:n},(_,i)=>schedule(n,r,w,L,i,coverage)).sort((x,y)=>{
+ const a=x.a[0], b=y.a[0]
+ return a.on!==b.on ? Number(b.on)-Number(a.on) : a.on ? b.end-a.end : a.end-b.end
+})
+let {a,total}=rows[person],last=a.at(-1)
+let lo=Math.min(...coverage),hi=Math.max(...coverage)
+$('note').textContent=duration(w)+' jobb och '+duration(r)+' ledigt per omgång. Den som jobbar längst vid skiftstart står först. Den som är ledig längst i början står sist. Bemanning under skiftet är '+(lo===hi?lo:lo+'–'+hi)+' av '+n+'.'+(lo===0?' Obs! Ingen jobbar under '+duration(coverage.filter(x=>!x).length)+' av skiftet.':'')
+$('result').innerHTML='<button class="summary" onclick="openSchedule(person)" aria-haspopup="dialog"><div class=line><b>'+displayName(person)+'</b>'+time(0)+' – '+time(L)+'</div><strong>'+(last.on?'Jobbar till '+time(L):'<em>Ledig från '+time(last.start)+'</em>')+'</strong>Jobb '+duration(total)+' &nbsp; · &nbsp; Ledigt '+duration(L-total)+'<footer class=line>Visa mitt schema <span>→</span></footer></button><section><h2>Hela gruppen</h2><small>'+dot(true)+'Jobb &nbsp; '+dot(false)+'Ledigt &nbsp; · &nbsp; Välj en rad för detaljer</small>'+rows.map(({a,total},i)=>'<button class="row '+(person===i?'chosen':'')+'" aria-haspopup="dialog" onclick="openSchedule('+i+')"><div class=line><b>'+displayName(i)+'</b><small>'+duration(total)+' jobb</small><b>'+(a.at(-1).on?'Jobbar till slut':'Ledig '+time(a.at(-1).start))+'</b></div><div class=track>'+a.map(x=>'<div class="'+(x.on?'work':'free')+'" style="flex:'+(x.end-x.start)+'"></div>').join('')+'</div></button>').join('')+'<small class=line>'+[0,L/2,L].map(t=>'<span>'+time(t)+'</span>').join('')+'</small></section>'
+$('plan').innerHTML=`<header>
+<div class=line><h1 id=who>${displayName(person)}</h1><b>${time(0)} – ${time(L)}</b></div>
+<strong>${last.on?'Jobbar till '+time(L):'<em>Ledig från '+time(last.start)+'</em>'}</strong>
+<div class=line><span>Jobb <b>${duration(total)}</b></span><span>Ledigt <b>${duration(L-total)}</b></span></div>
+<div id=rail><div class=track>${a.map(x=>`<div class="${x.on?'work':'free'}" style="flex:${x.end-x.start}"></div>`).join('')}</div><div id=needle hidden></div></div>
+<small class=line><span>${time(0)}</span><span>${time(L/2)}</span><span>${time(L)}</span></small></header>
+<section><h2 class=line>Skiftets tider <time id=localTime></time></h2>
+<div id=liveBox><div class=line><b id=statusNow></b><b id=remaining></b></div><div class=line><span id=upNext></span></div></div>${a.map(x=>`<div class="slot ${x.on?'on':'off'}"><div><b>${time(x.start)} – ${time(x.end)}</b><small>${duration(x.end-x.start)}</small></div><span>${x.on?'Jobb':'Ledigt'}</span></div>`).join('')}</section>`
+ let previous=null
+ const slots=$('plan').querySelectorAll('.slot')
+ tick=()=>{
+  const now=new Date()
+  const seconds=now.getHours()*3600+now.getMinutes()*60+now.getSeconds()
+  const elapsed=(seconds-s*60+86400)%86400
+  const i=a.findIndex(x=>elapsed<x.end*60)
+  const x=a[i]
+  $('localTime').textContent=pad(now.getHours())+':'+pad(now.getMinutes())
+  if(i!==previous){
+   if(previous>=0 && previous!==null)slots[previous].removeAttribute('aria-current')
+   previous=i
+   $('needle').hidden=!x
+   if(x){
+    slots[i].setAttribute('aria-current','time')
+    $('statusNow').textContent=x.on?'Jobbar nu':'Ledig nu'
+    $('upNext').textContent=(x.end===L?'Skiftet slutar':x.on?'Ledig från':'Jobb från')+' '+time(x.end)
+    $('liveBox').className=x.on?'on':'off'
+   }else{
+    $('statusNow').textContent='Utanför skiftet'
+    $('upNext').textContent='Skiftstart '+time(0)
+    $('liveBox').className='idle'
+    $('remaining').textContent=''
+   }
+  }
+  if(!x)return
+  $('needle').style.left=100*elapsed/(L*60)+'%'
+  const left=x.end*60-elapsed
+  $('remaining').textContent=(left>=3600?Math.floor(left/3600)+':':'')+pad(Math.floor(left/60)%60)+':'+pad(left%60)+' kvar'
+  slots[i].style.setProperty('--progress',100*(elapsed/60-x.start)/(x.end-x.start)+'%')
+ }
+ if($('personal').open)tick()
+}
+let tick=()=>{}
+function refreshClock(){
+ if($('personal').open&&!document.hidden)tick()
+}
+setInterval(refreshClock,1000)
+document.addEventListener('visibilitychange',refreshClock)
+let returnTo
+function openSchedule(index){
+ returnTo=document.activeElement?.classList.contains('summary')?'.summary':'.chosen'
+ person=index
+ render()
+ {$('personal').showModal();tick()}
+ $('personal').scrollTop=0
+ history.pushState({schedule:true},'')
+}
+function closeSchedule(){
+ if(history.state?.schedule)history.back()
+ else $('personal').close()
+}
+$('personal').oncancel=e=>{e.preventDefault();closeSchedule()}
+$('personal').onclose=()=>document.querySelector(returnTo)?.focus({preventScroll:true})
+window.onpopstate=e=>{
+ if(!e.state?.schedule)$('personal').close()
+ else if($('result').innerHTML){$('personal').showModal();tick()}
+}
+$('me').onchange=e=>{person=+e.target.value;render()}
+document.querySelectorAll('input').forEach(x=>x.oninput=()=>{$('msg').textContent='';if(x.id!=='staff')render()})
+render()
+</script></html>
