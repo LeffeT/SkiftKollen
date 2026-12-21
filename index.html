@@ -59,13 +59,17 @@ body:has(dialog[open]){overflow:hidden}
 .slot[aria-current] small:after{content:" · Nu";color:var(--ink);font-weight:bold}
 @media(max-width:360px){.slot[aria-current]{gap:6px;padding:10px 4px}}
 nav#choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#choices button{padding-inline:1px;white-space:nowrap}@media(max-width:359px){#choices button{font-size:14px}}
+#names .name-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px}#names .name-head b{font-size:15px}#names button{margin:0;align-self:stretch}#names .plain{background:white;color:#07695e;width:auto;padding:8px 10px;font-size:14px;font-weight:650}#names .name-pool,#names .team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#names .name-chip{background:#e4f6f1;color:#124c44;font-weight:650;min-height:44px;text-align:left;padding:9px 10px;overflow-wrap:anywhere;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#names .name-chip[data-used=true]{background:#e8eef0;color:#52636e}#names .name-chip[aria-pressed=true],#names .team-place[aria-pressed=true]{background:#12354a;color:white;outline:2px solid #61c6ac;outline-offset:-2px}#names .team-cell{display:flex;min-width:0;border:1px solid #cddbe0;border-radius:10px;overflow:hidden;background:#f8fbfc}#names .team-place{flex:1;background:transparent;color:#16344a;border:0;text-align:left;padding:8px 10px;min-height:58px;overflow-wrap:anywhere;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#names .team-place small{display:block;color:inherit;font-weight:400}#names .team-place b{font-size:15px}#names .team-place[data-empty=true] b{color:#59707e;font-weight:500}#names .team-place[aria-pressed=true] b{color:white}#names .remove-slot{width:36px;border:0;border-left:1px solid #dfe8eb;background:transparent;color:#476374;font-size:20px;padding:5px}#names .remove-slot:disabled{opacity:.3}#names textarea{font:inherit;width:100%;margin:8px 0;min-height:115px;padding:10px;border:1px solid #cddbe0;border-radius:10px;color:inherit;resize:vertical}#names .name-actions{display:flex;gap:8px;margin-top:12px}#names .name-actions button{flex:1;width:auto}#names .name-hint{margin:8px 0;color:#486272;font-size:14px}#names .team-cell.drop-over,.row.drop-over{outline:2px solid #008474;background:#d7f4e9}.name-ghost{position:fixed;pointer-events:none;z-index:2000;transform:translate(-50%,-115%);padding:10px 14px;background:#12354a;color:white;border-radius:10px;box-shadow:0 6px 20px #0003;font-weight:650;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#names [hidden]{display:none!important}
 </style>
 <main><a href="schema.html" style="float:right;color:#07695e;font-weight:650;font-size:15px;padding:8px 0;text-decoration:none">Lagschema →</a><h1>◷ Skift<span>kollen</span></h1>
 <section>Skiftlängd<nav id="choices"></nav>
 <div class=grid><label>Skiftstart<input id=start type=time required value="06:00"></label><label>Min plats<select id=me></select></label><label>Antal personer<input id=count type=number min=1 max=40 required value=5></label></div>
-<details id=names><summary>Namn på personer</summary>
-<div class=grid id=people></div><p id=saved>Namnen sparas automatiskt i den här webbläsaren.</p>
-<button onclick="$('names').open=false">Klar</button></details>
+<details id=names><summary id=teamTitle>Dagens lag</summary>
+<div class=name-head><b>Namnlista</b><button type=button class=plain id=editList>Ändra namnlista</button></div>
+<div id=nameEditor hidden><label for=nameText>Ett namn per rad</label><textarea id=nameText rows=5 placeholder="Skriv ett namn per rad"></textarea><div class=name-actions><button type=button class=plain id=cancelList>Avbryt</button><button type=button id=saveList>Spara namnlista</button></div></div>
+<div id=namePool class=name-pool></div><p class=name-hint id=teamHint aria-live=polite>Dra ett namn till en plats, eller tryck på namnet och sedan på platsen.</p>
+<div class=name-head><b>Platser i gruppen</b><button type=button class=plain id=clearTeam>Töm laget</button></div>
+<div id=people class=team-grid></div><p id=saved>Namnen och dagens lag sparas automatiskt i den här webbläsaren.</p><div class=name-actions><button type=button onclick="$('names').open=false;clearSelection()">Klar</button></div></details>
 <div class="grid times"><label>Jobbtid (min)<input type=number inputmode=numeric required min=1 max=720 id=minutes value=60></label><label>Ledig tid (min)<input type=number inputmode=numeric required min=0 max=1440 id=rest value=90></label></div>
 <details><summary>Beräkna ledig tid från bemanning</summary><div class=grid><label>Jobbar samtidigt<input id=staff type=number min=1 max=40 required value=2></label><button onclick="calculate()">Räkna ut ledig tid</button></div><p id=msg></p></details>
 <p id=note></p></section><div id=result aria-live=polite></div></main>
@@ -73,9 +77,9 @@ nav#choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#choices butto
 <script>
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0')
 let lengthMin=720,person=0
-const shiftKey='skiftkollen.shift',key='skiftkollen.names'
+const shiftKey='skiftkollen.shift',key='skiftkollen.names',teamKey='skiftkollen.dailyTeam'
 const shiftLengths=[420,450,480,600,720]
-let roster=[]
+let roster=[],namePool=[],selectedName='',teamRenderKey='',drag=null,suppressClickUntil=0
 function readSettings(){
  try{
   const saved=JSON.parse(localStorage.getItem(shiftKey))
@@ -94,18 +98,12 @@ function restoreSettings(){
   if(Number.isInteger(value)&&value>=Number(input.min)&&value<=Number(input.max))input.value=value
  }
  if(Number.isInteger(saved.person)&&saved.person>=0)person=Math.min(saved.person,Number($('count').value)-1)
- try{
-  const data=JSON.parse(localStorage.getItem(key))
-  if(Array.isArray(data)){
-   roster=data.map(v=>typeof v==='string'?v:'')
-   Array.from($('people').querySelectorAll('input')).forEach((input,i)=>{input.value=roster[i]||''})
-  }
- }catch{}
+ restoreTeam()
 }
 restoreSettings()
 function restoreAndRender(){restoreSettings();render()}
 window.addEventListener('pageshow',restoreAndRender)
-window.addEventListener('storage',e=>{if(e.key===shiftKey||e.key===key||e.key===null)restoreAndRender()})
+window.addEventListener('storage',e=>{if(e.key===shiftKey||e.key===key||e.key===teamKey||e.key===null)restoreAndRender()})
 function saveInput(input){
  if(!input.validity.valid)return
  const id=input.id
@@ -121,27 +119,115 @@ function saveInput(input){
 function displayName(i){
  return (roster[i]?.trim()||'Person '+(i+1)).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 }
-function editNames(n){
- const box=$('people')
- if(box.childElementCount===n)return
- box.replaceChildren()
- for(let i=0;i<n;i++){
- const label=document.createElement('label'),input=document.createElement('input')
- label.textContent='Person '+(i+1)
- input.placeholder='Ange namn'
- input.maxLength=45
- input.value=roster[i]||''
- input.autocomplete='off'
- input.oninput=()=>{
- roster[i]=input.value
- try{localStorage.setItem(key,JSON.stringify(roster))}
- catch{$('saved').textContent='Namnen kan bara användas tills sidan laddas om.'}
- render()
+function cleanName(value){return typeof value==='string'?value.trim().slice(0,45):''}
+function uniqueNames(values){return [...new Set(values.map(cleanName).filter(Boolean))]}
+function restoreTeam(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(teamKey))
+  const old=saved?null:JSON.parse(localStorage.getItem(key))
+  const slots=saved?.slots||old
+  if(!Array.isArray(slots))return
+  namePool=uniqueNames(Array.isArray(saved?.pool)?saved.pool:slots)
+  const seen=new Set()
+  roster=slots.slice(0,40).map(value=>{const name=cleanName(value);if(!name||!namePool.includes(name)||seen.has(name))return '';seen.add(name);return name})
+  if(!namePool.includes(selectedName))selectedName=''
+ }catch{}
+}
+function saveTeam(){
+ try{localStorage.setItem(teamKey,JSON.stringify({pool:namePool,slots:roster}));$('saved').textContent='Namnen och dagens lag sparas automatiskt i den här webbläsaren.'}
+ catch{$('saved').textContent='Kunde inte spara. Namnen gäller tills sidan laddas om.'}
+}
+function selectName(name){selectedName=selectedName===name?'':name;editNames(Number($('count').value))}
+function clearSelection(){selectedName='';editNames(Number($('count').value))}
+function placeName(name,index){
+ const n=Number($('count').value)
+ if(!namePool.includes(name)||!Number.isInteger(index)||index<0||index>=n)return
+ const from=roster.indexOf(name),old=roster[index]||'',mine=roster[person]
+ if(from!==index){
+  roster[index]=name
+  if(from>=0)roster[from]=from<n?old:''
+  if(mine&&roster.indexOf(mine)>=0&&roster.indexOf(mine)<n){person=roster.indexOf(mine);saveSettings({person})}
  }
- label.append(input)
- box.append(label)
+ selectedName='';saveTeam();render()
+}
+function removePlace(index){roster[index]='';selectedName='';saveTeam();render()}
+function makeButton(text,className){const el=document.createElement('button');el.type='button';el.className=className;el.textContent=text;return el}
+function editNames(n){
+ if(!Number.isInteger(n)||n<1||n>40)return
+ const signature=JSON.stringify([n,namePool,roster,selectedName])
+ if(teamRenderKey===signature)return
+ teamRenderKey=signature
+ $('teamTitle').textContent='Dagens lag ('+n+') · '+roster.slice(0,n).filter(Boolean).length+' valda'
+ $('teamHint').textContent=selectedName?'Välj plats för '+selectedName+'.':'Dra ett namn till en plats, eller tryck på namnet och sedan på platsen.'
+ const pool=$('namePool'),box=$('people');pool.replaceChildren();box.replaceChildren()
+ if(!namePool.length){const p=document.createElement('p');p.className='name-hint';p.textContent='Lägg till namn med Ändra namnlista.';pool.append(p)}
+ for(const name of namePool){
+  const chip=makeButton(name,'name-chip')
+  chip.dataset.used=roster.slice(0,n).includes(name)
+  chip.setAttribute('aria-pressed',String(selectedName===name));bindNameDrag(chip,name)
+  chip.onclick=()=>{if(Date.now()>=suppressClickUntil)selectName(name)}
+  pool.append(chip)
+ }
+ for(let i=0;i<n;i++){
+  const name=roster[i]||'',cell=document.createElement('div')
+  cell.className='team-cell';cell.dataset.teamTarget=i
+  const place=makeButton('','team-place')
+  place.dataset.empty=String(!name);place.setAttribute('aria-pressed',String(!!name&&selectedName===name))
+  const label=document.createElement('small'),value=document.createElement('b')
+  label.textContent='Plats '+(i+1);value.textContent=name||'Välj namn';place.append(label,value)
+  place.setAttribute('aria-label','Plats '+(i+1)+': '+(name||'Välj namn'))
+  if(name)bindNameDrag(place,name)
+  place.onclick=()=>{if(Date.now()<suppressClickUntil)return;if(selectedName&&selectedName!==name)placeName(selectedName,i);else if(name)selectName(name)}
+  const remove=makeButton('×','remove-slot');remove.disabled=!name;remove.setAttribute('aria-label','Ta bort från plats '+(i+1));remove.onclick=()=>removePlace(i)
+  cell.append(place,remove);box.append(cell)
  }
 }
+function targetAt(x,y){return document.elementFromPoint(x,y)?.closest('[data-team-target]')}
+function highlightTarget(target){document.querySelectorAll('.drop-over').forEach(el=>el.classList.remove('drop-over'));target?.classList.add('drop-over')}
+function scrollDrag(){
+ if(!drag?.active)return
+ const y=drag.y,edge=70
+ if(y<edge)window.scrollBy(0,-Math.ceil((edge-y)/5))
+ else if(y>innerHeight-edge)window.scrollBy(0,Math.ceil((y-innerHeight+edge)/5))
+ highlightTarget(targetAt(drag.x,drag.y));drag.frame=requestAnimationFrame(scrollDrag)
+}
+function bindNameDrag(el,name){
+ el.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||drag)return
+  drag={id:e.pointerId,name,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,active:false}
+  el.setPointerCapture(e.pointerId)
+ })
+ el.addEventListener('pointermove',e=>{
+  if(drag?.id!==e.pointerId)return
+  drag.x=e.clientX;drag.y=e.clientY
+  if(!drag.active&&Math.hypot(drag.x-drag.startX,drag.y-drag.startY)>8){
+   drag.active=true
+   const ghost=document.createElement('div');ghost.className='name-ghost';ghost.textContent=name
+   document.body.append(ghost);drag.ghost=ghost;drag.frame=requestAnimationFrame(scrollDrag)
+  }
+  if(drag.active){drag.ghost.style.left=drag.x+'px';drag.ghost.style.top=drag.y+'px';highlightTarget(targetAt(drag.x,drag.y))}
+ })
+ const end=(e,cancel=false)=>{
+  if(drag?.id!==e.pointerId)return
+  const state=drag;drag=null
+  if(state.active){
+   cancelAnimationFrame(state.frame);state.ghost.remove();highlightTarget(null);suppressClickUntil=Date.now()+350
+   const target=!cancel&&targetAt(e.clientX,e.clientY)
+   if(target)placeName(state.name,Number(target.dataset.teamTarget))
+  }
+ }
+ el.addEventListener('pointerup',e=>end(e));el.addEventListener('pointercancel',e=>end(e,true));el.addEventListener('lostpointercapture',e=>end(e,true))
+}
+function groupClick(index){
+ if(Date.now()<suppressClickUntil)return
+ if(selectedName&&$('names').open)placeName(selectedName,index)
+ else openSchedule(index)
+}
+$('editList').onclick=()=>{$('nameText').value=namePool.join('\n');$('nameEditor').hidden=false;$('nameText').focus()}
+$('cancelList').onclick=()=>{$('nameEditor').hidden=true}
+$('saveList').onclick=()=>{namePool=uniqueNames($('nameText').value.split(/\r?\n/));roster=roster.map(name=>namePool.includes(name)?name:'');selectedName='';$('nameEditor').hidden=true;saveTeam();render()}
+$('clearTeam').onclick=()=>{roster=[];selectedName='';saveTeam();render()}
+$('names').addEventListener('toggle',()=>{if(!$('names').open&&selectedName)clearSelection()})
 function duration(m){return [m>=60?Math.floor(m/60)+' h':'',m%60||!m?m%60+' min':''].filter(Boolean).join(' ')}
 function calculate(){
 let n=+$('count').value,k=+$('staff').value,w=+$('minutes').value
@@ -165,9 +251,9 @@ function render(){
 let dot=b=>'<i class="'+(b?'work':'free')+'"></i>'
 $('choices').innerHTML=shiftLengths.map(m=>'<button class="'+(m===lengthMin?'active':'')+'" onclick="lengthMin='+m+';saveSettings({lengthMin});render()">'+String(m/60).replace('.',',')+' h</button>').join('')
 let n=+$('count').value,r=+$('rest').value,w=+$('minutes').value,L=lengthMin,s=$('start').valueAsNumber/60000
+editNames(n)
 $('result').innerHTML=''
 if([...document.querySelectorAll('input:not(#staff)')].some(x=>!x.validity.valid)){$('note').textContent='Ange starttid, 1–40 personer, 1–720 min jobb och 0–1 440 min ledigt i hela minuter.';return}
-editNames(n)
 person=Math.min(n-1,person)
 $('me').innerHTML=Array.from({length:n},(_,i)=>'<option value="'+i+'" '+(i===person?'selected':'')+'>'+displayName(i)+'</option>').join('')
 let time=t=>pad(Math.floor((s+t)/60)%24)+':'+pad((s+t)%60)
@@ -179,7 +265,7 @@ let rows=Array.from({length:n},(_,i)=>schedule(n,r,w,L,i,coverage)).sort((x,y)=>
 let {a,total}=rows[person],last=a.at(-1)
 let lo=Math.min(...coverage),hi=Math.max(...coverage)
 $('note').textContent=duration(w)+' jobb och '+duration(r)+' ledigt per omgång. Den som jobbar längst vid skiftstart står först. Den som är ledig längst i början står sist. Bemanning under skiftet är '+(lo===hi?lo:lo+'–'+hi)+' av '+n+'.'+(lo===0?' Obs! Ingen jobbar under '+duration(coverage.filter(x=>!x).length)+' av skiftet.':'')
-$('result').innerHTML='<button class="summary" onclick="openSchedule(person)" aria-haspopup="dialog"><div class=line><b>'+displayName(person)+'</b>'+time(0)+' – '+time(L)+'</div><strong>'+(last.on?'Jobbar till '+time(L):'<em>Ledig från '+time(last.start)+'</em>')+'</strong>Jobb '+duration(total)+' &nbsp; · &nbsp; Ledigt '+duration(L-total)+'<footer class=line>Visa mitt schema <span>→</span></footer></button><section><h2>Hela gruppen</h2><small>'+dot(true)+'Jobb &nbsp; '+dot(false)+'Ledigt &nbsp; · &nbsp; Välj en rad för detaljer</small>'+rows.map(({a,total},i)=>'<button class="row '+(person===i?'chosen':'')+'" aria-haspopup="dialog" onclick="openSchedule('+i+')"><div class=line><b>'+displayName(i)+'</b><small>'+duration(total)+' jobb</small><b>'+(a.at(-1).on?'Jobbar till slut':'Ledig '+time(a.at(-1).start))+'</b></div><div class=track>'+a.map(x=>'<div class="'+(x.on?'work':'free')+'" style="flex:'+(x.end-x.start)+'"></div>').join('')+'</div></button>').join('')+'<small class=line>'+[0,L/2,L].map(t=>'<span>'+time(t)+'</span>').join('')+'</small></section>'
+$('result').innerHTML='<button class="summary" onclick="openSchedule(person)" aria-haspopup="dialog"><div class=line><b>'+displayName(person)+'</b>'+time(0)+' – '+time(L)+'</div><strong>'+(last.on?'Jobbar till '+time(L):'<em>Ledig från '+time(last.start)+'</em>')+'</strong>Jobb '+duration(total)+' &nbsp; · &nbsp; Ledigt '+duration(L-total)+'<footer class=line>Visa mitt schema <span>→</span></footer></button><section><h2>Hela gruppen</h2><small>'+dot(true)+'Jobb &nbsp; '+dot(false)+'Ledigt &nbsp; · &nbsp; Välj en rad för detaljer</small>'+rows.map(({a,total},i)=>'<button class="row '+(person===i?'chosen':'')+'" data-team-target="'+i+'" aria-haspopup="dialog" onclick="groupClick('+i+')"><div class=line><b>'+displayName(i)+'</b><small>'+duration(total)+' jobb</small><b>'+(a.at(-1).on?'Jobbar till slut':'Ledig '+time(a.at(-1).start))+'</b></div><div class=track>'+a.map(x=>'<div class="'+(x.on?'work':'free')+'" style="flex:'+(x.end-x.start)+'"></div>').join('')+'</div></button>').join('')+'<small class=line>'+[0,L/2,L].map(t=>'<span>'+time(t)+'</span>').join('')+'</small></section>'
 $('plan').innerHTML=`<header>
 <div class=line><h1 id=who>${displayName(person)}</h1><b>${time(0)} – ${time(L)}</b></div>
 <strong>${last.on?'Jobbar till '+time(L):'<em>Ledig från '+time(last.start)+'</em>'}</strong>
@@ -248,7 +334,7 @@ window.onpopstate=e=>{
  else if($('result').innerHTML){$('personal').showModal();tick()}
 }
 $('me').onchange=e=>{person=+e.target.value;saveSettings({person});render()}
-document.querySelectorAll('input').forEach(x=>{
+document.querySelectorAll('#start,#count,#minutes,#rest,#staff').forEach(x=>{
  const update=()=>{$('msg').textContent='';saveInput(x);if(x.id!=='staff')render()}
  x.addEventListener('input',update)
  x.addEventListener('change',update)
