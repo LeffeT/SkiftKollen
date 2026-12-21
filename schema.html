@@ -20,19 +20,17 @@
 tfoot td{font-weight:750;font-size:18px}tfoot td:nth-child(2){background:#ffdf62}tfoot td:nth-child(3){background:#87d4a9}
 article p{font-size:13px;text-align:center;margin:0 10px 14px}
 #calendarYear{font-size:15px;color:white;border:1px solid #ffffff50;margin-top:8px;padding:4px 8px}#weekRange{margin-top:5px}.day-button{width:100%;height:auto;min-height:48px;text-align:left;background:transparent;padding:6px 1px;font-size:14px;font-weight:700;color:#12354a;overflow-wrap:anywhere;border-radius:6px}.day-button small{display:block;color:#567181;font-size:12px;font-weight:500;margin-top:3px}.day-button .saved-mark{display:block;color:#07695e;font-weight:700;font-size:12px;margin-top:4px}.day-button:focus-visible{outline:2px solid #008474}.day-button.has-record{background:#e5f6ef;padding:6px 4px}#weekHistory{color:#07695e;font-weight:650}#historyDialog{border:0;border-radius:18px;width:min(95vw,700px);max-height:90dvh;padding:0;background:#eff5f5;color:#12354a;box-shadow:0 12px 50px #102f4260}#historyDialog::backdrop{background:#102f4277}#historyDialog .history-top{background:#12354a;color:white;padding:16px;position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px}#historyDialog h2{margin:0;font-size:20px}#historyDialog .history-top button{flex-shrink:0;background:#ffffff25;font-size:22px}#historyBody{padding:12px}#historyBody .history-card{background:white;border-radius:14px;padding:14px;margin-bottom:12px}#historyBody h3{margin:0 0 6px;font-size:18px}#historyBody p{margin:8px 0;color:#486272}#historyBody .history-person{border-top:1px solid #e5ecee;margin:8px 0 0;border-radius:0;box-shadow:none;padding:0;overflow:visible}#historyBody summary{padding:10px 0;list-style-position:outside;margin-left:12px;cursor:pointer}#historyBody .person-line{display:flex;gap:8px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;font-size:15px}#historyBody .person-line small{font-weight:500;color:#496374}#historyBody .history-track{height:12px;border-radius:5px;display:flex;overflow:hidden;margin-top:8px}#historyBody .work{background:#137baf}#historyBody .free{background:#91e2c6}#historyBody .period-list{padding:0 0 8px 12px}#historyBody .period-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #eff4f5;font-size:14px}#historyBody .history-mine{background:#eff8f5;border-radius:8px;padding:0 8px}#historyBody .history-legend{font-size:13px;color:#496374}#historyBody .history-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
-</style>
-<main><a href="./?v=20261221b">← Skiftkollen</a><h1>Lagschema</h1>
+.team-shift{display:block;width:100%;height:auto;min-height:44px;background:transparent;color:inherit;font:inherit;padding:5px 2px;border-radius:8px}.team-shift:focus-visible{outline:2px solid #008474}.team-history-mark{display:block;color:#07695e;font-size:12px;font-weight:750;margin:5px 0 0}.team-saved{box-shadow:inset 0 0 0 2px #06947b}.day-button.has-record{background:transparent;padding:6px 1px}</style>
+<main><a href="./?v=20261221c">← Skiftkollen</a><h1>Lagschema</h1>
 <article><header><nav><button id=prev aria-label="Föregående vecka">‹</button><select id=week aria-label="Välj vecka"></select><button id=next aria-label="Nästa vecka">›</button></nav><label><select id=calendarYear aria-label="Välj år"></select></label><small id=weekRange></small><small id=same></small></header>
 <table aria-label="Veckans arbetspass"><thead><tr><th>Dag</th><th>Lag 1</th><th>Lag 2</th></tr></thead><tbody id=days></tbody><tfoot><tr id="sum"></tr></tfoot></table><p id=weekHistory>Tryck på en dag för historik.</p><p>Tiderna i tabellen är beräknade utan rastavdrag.</p></article>
 <details open><summary>Alla veckor</summary><div id=overview></div></details>
 <details><summary>Skifttider</summary><div id=legend></div></details>
 <footer>Planerat lagschema vecka 44–53 och 1–30 · Historik alla veckor · Nattpass visas på startdagen.</footer></main><dialog id=historyDialog aria-labelledby=historyTitle><div class=history-top><h2 id=historyTitle>Skifthistorik</h2><button id=closeHistory aria-label="Stäng historiken">×</button></div><div id=historyBody></div></dialog>
-<script src="shift-history.js?v=20261221b"></script>
+<script src="shift-history.js?v=20261221c"></script>
 <script>
 const $=id=>document.getElementById(id)
-const codes={F:['FM','07:00–14:00'],X:['FM 1','07:00–15:00'],D:['FM12','06:00–18:00'],E:['EM','14:00–00:00'],N:['NATT12','18:00–06:00'],S:['NATT 7,5','18:00–01:30']}
-const rotation=[['EEEE','FFFFF'],['FFFFF','EEEE'],['NNS','DDD'],['FFFFX','EEEE'],['EEEE','FFFFX'],['FFFFF','EEEE'],['EEEE','FFFFF'],['DDD','NNS'],['EEEE','FFFFX'],['FFFFX','EEEE']]
-const plannedWeeks=Array.from({length:40},(_,i)=>i<10?44+i:i-9)
+const {codes,rotation,plannedWeeks,teamFor}=window.ShiftHistory
 const names=['Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag','Söndag']
 function hours(range){
  const [a,b]=range.split('–').map(x=>{const [h,m]=x.split(':').map(Number);return h*60+m})
@@ -40,7 +38,11 @@ function hours(range){
 }
 const fmt=h=>String(h).replace('.',',')+' h'
 const badge=t=>'<span class="hours">'+fmt(hours(t))+'</span>'
-function cell(k){return k?'<td><b>'+codes[k][0]+'</b><small>'+codes[k][1]+'</small>'+badge(codes[k][1])+'</td>':'<td class=off>Ledig</td>'}
+function cell(k,day,lag,unplanned=false){
+ const n=recordsOn(day,lag).length
+ const inner=k?'<b>'+codes[k][0]+'</b><small>'+codes[k][1]+'</small>'+badge(codes[k][1]):unplanned?'–':'Ledig'
+ return '<td class="'+(k?'':'off')+(n?' team-saved':'')+'"><button class="team-shift" data-lag="'+lag+'" aria-label="Lag '+lag+' · '+day+(n?' · '+n+' sparade skift':'')+'">'+inner+(n?'<span class=team-history-mark>✓ '+n+' sparat</span>':'')+'</button></td>'
+}
 const weekKey='skiftkollen.schemaWeek',yearKey='skiftkollen.schemaYear',historyKey='skiftkollen.shiftHistory.v1'
 const pad=n=>String(n).padStart(2,'0')
 const dateKey=d=>d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())
@@ -57,12 +59,12 @@ function monday(year,week){
 }
 function lastWeek(year){return isoParts(new Date(Date.UTC(year,11,28))).week}
 const now=new Date(),current=isoParts(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())))
-let calendarYear=current.year,calendarWeek=current.week,records=[],historyReadFailed=false,openDay=''
+let calendarYear=current.year,calendarWeek=current.week,records=[],historyReadFailed=false,openDay='',openLag=0
 function readHistory(){
  try{const data=JSON.parse(localStorage.getItem(historyKey)||'[]');if(!Array.isArray(data))throw Error();historyReadFailed=false;return data.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(x.start)&&Number.isInteger(x.lengthMin)&&x.lengthMin>0&&x.lengthMin<=1440&&Array.isArray(x.people))}
  catch{historyReadFailed=true;return []}
 }
-function recordsOn(day){return records.filter(x=>x.date===day).sort((a,b)=>a.start.localeCompare(b.start))}
+function recordsOn(day,lag=0){return records.filter(x=>x.date===day&&(!lag||teamFor(x)===lag)).sort((a,b)=>a.start.localeCompare(b.start))}
 function savedNumber(key){try{return Number(localStorage.getItem(key))||0}catch{return 0}}
 function saveCalendar(){try{localStorage.setItem(weekKey,String(calendarWeek));localStorage.setItem(yearKey,String(calendarYear))}catch{}}
 function calendarOptions(){
@@ -85,14 +87,14 @@ function show(w,save=false){
  const i=plannedWeeks.indexOf(w),pair=i>=0?rotation[i%10]:null
  let count=0
  $('days').innerHTML=names.map((day,d)=>{
-  const date=new Date(first.getTime()+d*dayMs),key=dateKey(date),n=recordsOn(key).length
+  const date=new Date(first.getTime()+d*dayMs),key=dateKey(date),dayRecords=recordsOn(key),n=dayRecords.length,unknown=dayRecords.filter(x=>!teamFor(x)).length
   count+=n
-  return '<tr><th scope=row><button class="day-button '+(n?'has-record':'')+'" data-date="'+key+'" aria-label="'+day+' '+key+(n?', '+n+' sparade skift':'')+'">'+day+'<small>'+date.getUTCDate()+'/'+(date.getUTCMonth()+1)+'</small>'+(n?'<span class=saved-mark>● '+n+' skift</span>':'')+'</button></th>'+(pair?pair.map(team=>cell(team[d])).join(''):'<td class=off>–</td><td class=off>–</td>')+'</tr>'
+  return '<tr><th scope=row><button class="day-button '+(unknown?'has-record':'')+'" data-date="'+key+'" aria-label="'+day+' '+key+(n?', '+n+' sparade skift':'')+'">'+day+'<small>'+date.getUTCDate()+'/'+(date.getUTCMonth()+1)+'</small>'+(unknown?'<span class=saved-mark>'+unknown+' utan lag</span>':'')+'</button></th>'+[1,2].map(lag=>cell(pair?.[lag-1]?.[d],key,lag,!pair)).join('')+'</tr>'
  }).join('')
- $('days').querySelectorAll('[data-date]').forEach(btn=>{btn.onclick=()=>showDay(btn.dataset.date);btn.closest('tr').querySelectorAll('td').forEach(cell=>{cell.style.cursor='pointer';cell.onclick=()=>showDay(btn.dataset.date)})})
+ $('days').querySelectorAll('[data-date]').forEach(btn=>{btn.onclick=()=>showDay(btn.dataset.date);btn.closest('tr').querySelectorAll('[data-lag]').forEach(cell=>{cell.onclick=()=>showDay(btn.dataset.date,Number(cell.dataset.lag))})})
  $('sum').innerHTML='<th scope=row>Totalt</th>'+(pair?pair.map(team=>'<td>'+fmt([...team].reduce((sum,k)=>sum+hours(codes[k][1]),0))+'</td>').join(''):'<td>–</td><td>–</td>')
  $('same').textContent=pair?'Samma schema vecka '+plannedWeeks.filter((v,j)=>j!==i&&j%10===i%10).join(', '):'Inget förinställt lagschema för veckan'
- $('weekHistory').textContent=historyReadFailed?'Historiken kunde inte läsas.':(count?count+' sparade skift · ':'')+'Tryck på en dag för historik.'
+ $('weekHistory').textContent=historyReadFailed?'Historiken kunde inte läsas.':(count?count+' sparade skift · ':'')+'Tryck på ett lag eller en dag för historik.'
  Array.from($('overview').children).forEach((el,j)=>el.setAttribute('aria-current',w===j+1))
 }
 function changeYear(y,w,save=true){
@@ -120,12 +122,12 @@ function personHistory(p,i,rec){
  const mine=rec.selected===i
  return '<details class="history-person '+(mine?'history-mine':'')+'" '+(mine?'open':'')+'><summary><div class=person-line><b>'+esc(p?.name||'Person '+(i+1))+(mine?' · Min plats':'')+'</b><small>Jobb '+duration(total)+' · Ledigt '+duration(Math.max(0,rec.lengthMin-total))+'</small></div><div class=history-track>'+periods.map(x=>'<div class="'+(x.on===true?'work':'free')+'" style="flex:'+(x.end-x.start)+'"></div>').join('')+'</div></summary><div class=period-list>'+periods.map(x=>'<div class=period-row><span>'+shiftTime(rec.start,x.start)+' – '+shiftTime(rec.start,x.end)+'</span><b>'+(x.on===true?'Jobb':'Ledigt')+'</b></div>').join('')+'</div></details>'
 }
-function showDay(day){
- openDay=day
+function showDay(day,lag=0){
+ openDay=day;openLag=lag
  const date=new Date(day+'T12:00:00Z')
- $('historyTitle').textContent=date.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
- const list=recordsOn(day)
- $('historyBody').innerHTML=list.length?list.map(rec=>'<section class=history-card><h3>'+rec.start+' – '+shiftTime(rec.start,rec.lengthMin)+'</h3><p>'+duration(rec.lengthMin)+' skift · '+rec.people.length+' personer<br>Jobbtid '+duration(Number(rec.workMin)||0)+' · Ledig tid '+duration(Number(rec.restMin)||0)+' per omgång</p><p class=history-legend><i class=work></i>Jobb &nbsp; <i class=free></i>Ledigt · Tryck på ett namn för tider</p>'+rec.people.map((p,i)=>personHistory(p,i,rec)).join('')+'</section>').join('')+'<p>Historiken visar sparade, beräknade skift – inte automatiskt uppmätt arbetstid.</p>':'<section class=history-card><h3>Inget sparat skift</h3><p>Det finns ingen historik för den här dagen ännu. Historiken sparas automatiskt när skiftet pågår och alla platser har namn.</p></section>'
+ $('historyTitle').textContent=date.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+(lag?' · Lag '+lag:'')
+ const list=recordsOn(day,lag)
+ $('historyBody').innerHTML=list.length?list.map(rec=>'<section class=history-card><h3>'+(teamFor(rec)?'Lag '+teamFor(rec):'Lag ej angivet')+' · '+rec.start+' – '+shiftTime(rec.start,rec.lengthMin)+'</h3><p>'+duration(rec.lengthMin)+' skift · '+rec.people.length+' personer<br>Jobbtid '+duration(Number(rec.workMin)||0)+' · Ledig tid '+duration(Number(rec.restMin)||0)+' per omgång</p><p class=history-legend><i class=work></i>Jobb &nbsp; <i class=free></i>Ledigt · Tryck på ett namn för tider</p>'+rec.people.map((p,i)=>personHistory(p,i,rec)).join('')+'</section>').join('')+'<p>Historiken visar sparade, beräknade skift – inte automatiskt uppmätt arbetstid.</p>':'<section class=history-card><h3>Inget sparat skift</h3><p>'+(lag?'Ingen historik för Lag '+lag+' den här dagen.':'Ingen historik för den här dagen.')+' Historiken sparas automatiskt för valt lag.</p></section>'
  if(!$('historyDialog').open)$('historyDialog').showModal()
 }
 $('closeHistory').onclick=()=>$('historyDialog').close()
@@ -140,7 +142,7 @@ function restoreWeek(capture=true){
  calendarYear=y>=1900&&y<=9999?y:legacyYear
  calendarWeek=w>=1&&w<=lastWeek(calendarYear)?w:Math.min(current.week,lastWeek(calendarYear))
  calendarOptions();show(calendarWeek)
- if(openDay&&$('historyDialog').open)showDay(openDay)
+ if(openDay&&$('historyDialog').open)showDay(openDay,openLag)
 }
 restoreWeek()
 window.addEventListener('pageshow',restoreWeek)
