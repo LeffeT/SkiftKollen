@@ -39,7 +39,17 @@ function hours(range){
 const fmt=h=>String(h).replace('.',',')+' h'
 const badge=t=>'<span class="hours">'+fmt(hours(t))+'</span>'
 function cell(k){return k?'<td><b>'+codes[k][0]+'</b><small>'+codes[k][1]+'</small>'+badge(codes[k][1])+'</td>':'<td class=off>Ledig</td>'}
-function show(i){
+const weekKey='skiftkollen.schemaWeek'
+function savedWeek(){
+ try{
+  const raw=localStorage.getItem(weekKey)
+  return raw===null?-1:weeks.indexOf(Number(raw))
+ }catch{return -1}
+}
+function show(i,save=false){
+ if(!Number.isInteger(i)||i<0||i>=weeks.length)return
+ if(save){try{localStorage.setItem(weekKey,String(weeks[i]))}catch{}}
+
  const pair=rotation[i%10]
  $('week').selectedIndex=i
  $('prev').disabled=i===0
@@ -53,15 +63,21 @@ weeks.forEach((w,i)=>{
  $('week').add(new Option('Vecka '+w,i))
  const b=document.createElement('button')
  b.textContent='v. '+w
- b.onclick=()=>{show(i);window.scrollTo(0,0)}
+ b.onclick=()=>{show(i,true);window.scrollTo(0,0)}
  $('overview').append(b)
 })
-$('week').onchange=e=>show(e.target.selectedIndex)
-$('prev').onclick=()=>show($('week').selectedIndex-1)
-$('next').onclick=()=>show($('week').selectedIndex+1)
+$('week').onchange=e=>show(e.target.selectedIndex,true)
+$('prev').onclick=()=>show($('week').selectedIndex-1,true)
+$('next').onclick=()=>show($('week').selectedIndex+1,true)
 $('legend').innerHTML=Object.values(codes).map(([k,t])=>'<div><b>'+k+'</b><small>'+t+'</small>'+badge(t)+'</div>').join('')
 const now=new Date(),date=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))
 date.setUTCDate(date.getUTCDate()+4-(date.getUTCDay()||7))
 const current=Math.ceil(((date-Date.UTC(date.getUTCFullYear(),0,1))/86400000+1)/7)
-show(Math.max(0,weeks.indexOf(current)))
+function restoreWeek(){
+ const saved=savedWeek()
+ show(saved>=0?saved:Math.max(0,weeks.indexOf(current)))
+}
+restoreWeek()
+window.addEventListener('pageshow',restoreWeek)
+window.addEventListener('storage',e=>{if(e.key===weekKey||e.key===null)restoreWeek()})
 </script></html>

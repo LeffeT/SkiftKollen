@@ -72,31 +72,52 @@ nav#choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#choices butto
 <dialog id="personal" aria-labelledby="who"><div id="sheet"><button id="back" onclick="closeSchedule()">← Tillbaka till gruppen</button><div id="plan"></div></div></dialog>
 <script>
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0')
-const shiftLengths=[420,450,480,600,720]
 let lengthMin=720,person=0
-const shiftKey='skiftkollen.shift'
-function restoreShift(){
+const shiftKey='skiftkollen.shift',key='skiftkollen.names'
+const shiftLengths=[420,450,480,600,720]
+let roster=[]
+function readSettings(){
  try{
   const saved=JSON.parse(localStorage.getItem(shiftKey))
-  if(shiftLengths.includes(saved?.lengthMin))lengthMin=saved.lengthMin
-  if(/^([01]\d|2[0-3]):[0-5]\d$/.test(saved?.start))$('start').value=saved.start
+  return saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{}
+ }catch{return {}}
+}
+function saveSettings(patch){
+ try{localStorage.setItem(shiftKey,JSON.stringify({...readSettings(),...patch}))}catch{}
+}
+function restoreSettings(){
+ const saved=readSettings()
+ if(shiftLengths.includes(saved.lengthMin))lengthMin=saved.lengthMin
+ if(/^([01]\d|2[0-3]):[0-5]\d$/.test(saved.start))$('start').value=saved.start
+ for(const id of ['count','minutes','rest','staff']){
+  const input=$(id),value=saved[id]
+  if(Number.isInteger(value)&&value>=Number(input.min)&&value<=Number(input.max))input.value=value
+ }
+ if(Number.isInteger(saved.person)&&saved.person>=0)person=Math.min(saved.person,Number($('count').value)-1)
+ try{
+  const data=JSON.parse(localStorage.getItem(key))
+  if(Array.isArray(data)){
+   roster=data.map(v=>typeof v==='string'?v:'')
+   Array.from($('people').querySelectorAll('input')).forEach((input,i)=>{input.value=roster[i]||''})
+  }
  }catch{}
 }
-function saveShift(){
- const start=$('start').value
- if(!start)return
- try{localStorage.setItem(shiftKey,JSON.stringify({lengthMin,start}))}catch{}
+restoreSettings()
+function restoreAndRender(){restoreSettings();render()}
+window.addEventListener('pageshow',restoreAndRender)
+window.addEventListener('storage',e=>{if(e.key===shiftKey||e.key===key||e.key===null)restoreAndRender()})
+function saveInput(input){
+ if(!input.validity.valid)return
+ const id=input.id
+ if(id==='start')saveSettings({start:input.value})
+ else if(['count','minutes','rest','staff'].includes(id)){
+  const value=Number(input.value)
+  if(id==='count'){
+   person=Math.min(person,value-1)
+   saveSettings({count:value,person})
+  }else saveSettings({[id]:value})
+ }
 }
-restoreShift()
-$('start').addEventListener('input',saveShift)
-$('start').addEventListener('change',()=>{saveShift();render()})
-window.addEventListener('pageshow',e=>{if(e.persisted){restoreShift();render()}})
-const key='skiftkollen.names'
-let roster=[]
-try{
- const data=JSON.parse(localStorage.getItem(key))
- if(Array.isArray(data))roster=data.map(v=>typeof v==='string'?v:'')
-}catch{}
 function displayName(i){
  return (roster[i]?.trim()||'Person '+(i+1)).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 }
@@ -127,7 +148,7 @@ let n=+$('count').value,k=+$('staff').value,w=+$('minutes').value
 if(['staff','count','minutes'].some(id=>!$(id).validity.valid)||k>n){$('msg').textContent='Kontrollera antal personer, bemanning och jobbtid.';return}
 let r=w*(n-k)/k
 if(r>1440){$('msg').textContent='Ledigheten blir längre än 1 440 minuter. Välj kortare jobbtid eller högre bemanning.';return}
-$('rest').value=Math.round(r);render()
+$('rest').value=Math.round(r);saveInput($('rest'));render()
 $('msg').textContent='Ledig tid har satts till '+duration(Math.round(r))+(r%1?' (avrundat).':'.')
 }
 function schedule(n,r,w,L,i,coverage){
@@ -142,7 +163,7 @@ a.at(-1).end=t+1
 return {a,total}}
 function render(){
 let dot=b=>'<i class="'+(b?'work':'free')+'"></i>'
-$('choices').innerHTML=shiftLengths.map(m=>'<button class="'+(m===lengthMin?'active':'')+'" onclick="lengthMin='+m+';saveShift();render()">'+String(m/60).replace('.',',')+' h</button>').join('')
+$('choices').innerHTML=shiftLengths.map(m=>'<button class="'+(m===lengthMin?'active':'')+'" onclick="lengthMin='+m+';saveSettings({lengthMin});render()">'+String(m/60).replace('.',',')+' h</button>').join('')
 let n=+$('count').value,r=+$('rest').value,w=+$('minutes').value,L=lengthMin,s=$('start').valueAsNumber/60000
 $('result').innerHTML=''
 if([...document.querySelectorAll('input:not(#staff)')].some(x=>!x.validity.valid)){$('note').textContent='Ange starttid, 1–40 personer, 1–720 min jobb och 0–1 440 min ledigt i hela minuter.';return}
@@ -210,6 +231,7 @@ let returnTo
 function openSchedule(index){
  returnTo=document.activeElement?.classList.contains('summary')?'.summary':'.chosen'
  person=index
+ saveSettings({person})
  render()
  {$('personal').showModal();tick()}
  $('personal').scrollTop=0
@@ -225,7 +247,11 @@ window.onpopstate=e=>{
  if(!e.state?.schedule)$('personal').close()
  else if($('result').innerHTML){$('personal').showModal();tick()}
 }
-$('me').onchange=e=>{person=+e.target.value;render()}
-document.querySelectorAll('input').forEach(x=>x.oninput=()=>{$('msg').textContent='';if(x.id!=='staff')render()})
+$('me').onchange=e=>{person=+e.target.value;saveSettings({person});render()}
+document.querySelectorAll('input').forEach(x=>{
+ const update=()=>{$('msg').textContent='';saveInput(x);if(x.id!=='staff')render()}
+ x.addEventListener('input',update)
+ x.addEventListener('change',update)
+})
 render()
 </script></html>
