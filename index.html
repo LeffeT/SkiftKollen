@@ -60,7 +60,7 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:360px){.slot[aria-current]{gap:6px;padding:10px 4px}}
 nav#choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#choices button{padding-inline:1px;white-space:nowrap}@media(max-width:359px){#choices button{font-size:14px}}
 #names .name-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px}#names .name-head b{font-size:15px}#names button{margin:0;align-self:stretch}#names .plain{background:white;color:#07695e;width:auto;padding:8px 10px;font-size:14px;font-weight:650}#names .name-pool,#names .team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#names .name-chip{background:#e4f6f1;color:#124c44;font-weight:650;min-height:44px;text-align:left;padding:9px 10px;overflow-wrap:anywhere;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#names .name-chip[data-used=true]{background:#e8eef0;color:#52636e}#names .name-chip[aria-pressed=true],#names .team-place[aria-pressed=true]{background:#12354a;color:white;outline:2px solid #61c6ac;outline-offset:-2px}#names .team-cell{display:flex;min-width:0;border:1px solid #cddbe0;border-radius:10px;overflow:hidden;background:#f8fbfc}#names .team-place{flex:1;background:transparent;color:#16344a;border:0;text-align:left;padding:8px 10px;min-height:58px;overflow-wrap:anywhere;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#names .team-place small{display:block;color:inherit;font-weight:400}#names .team-place b{font-size:15px}#names .team-place[data-empty=true] b{color:#59707e;font-weight:500}#names .team-place[aria-pressed=true] b{color:white}#names .remove-slot{width:36px;border:0;border-left:1px solid #dfe8eb;background:transparent;color:#476374;font-size:20px;padding:5px}#names .remove-slot:disabled{opacity:.3}#names textarea{font:inherit;width:100%;margin:8px 0;min-height:115px;padding:10px;border:1px solid #cddbe0;border-radius:10px;color:inherit;resize:vertical}#names .name-actions{display:flex;gap:8px;margin-top:12px}#names .name-actions button{flex:1;width:auto}#names .name-hint{margin:8px 0;color:#486272;font-size:14px}#names .team-cell.drop-over,.row.drop-over{outline:2px solid #008474;background:#d7f4e9}.name-ghost{position:fixed;pointer-events:none;z-index:2000;transform:translate(-50%,-115%);padding:10px 14px;background:#12354a;color:white;border-radius:10px;box-shadow:0 6px 20px #0003;font-weight:650;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#names [hidden]{display:none!important}
-#historySave{margin-top:16px;padding-top:14px;border-top:1px solid #e7eef0}#historySave h2{font-size:17px;margin-bottom:8px}#historySave .history-controls{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;align-items:end}#historySave button{background:#12354a;color:white;font-weight:650;min-height:45px;padding:8px}#historySave button:disabled{opacity:.5;cursor:default}#historySave input{min-width:0}#historyMessage{color:#07695e;font-size:14px}#historySave small{display:block;color:#486272;line-height:1.4;margin-top:8px}@media(max-width:350px){#historySave .history-controls{grid-template-columns:1fr}}
+#historySave{margin-top:16px;padding-top:14px;border-top:1px solid #e7eef0}#historySave h2{font-size:17px;margin-bottom:8px}#historySave .history-controls{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;align-items:end}#historySave button{background:#12354a;color:white;font-weight:650;min-height:45px;padding:8px}#historySave button:disabled{opacity:.5;cursor:default}#historySave input{min-width:0}#historyMessage{color:#07695e;font-size:14px}#historySave small{display:block;color:#486272;line-height:1.4;margin-top:8px}#historySave .history-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#historySave .history-controls label{min-width:0}#historySave input[type=date]{box-sizing:border-box;max-width:100%;min-width:0;padding:8px 4px;appearance:none;-webkit-appearance:none}#autoHistoryStatus{font-size:14px;line-height:1.4;color:#486272;margin:5px 0 0}#autoHistoryStatus[data-saved=true]{color:#07695e;font-weight:650}#historySave details{margin-top:10px}#historySave summary{font-weight:600}@media(max-width:480px){#historySave .history-controls{grid-template-columns:1fr}}
 </style>
 <main><a href="schema.html" style="float:right;color:#07695e;font-weight:650;font-size:15px;padding:8px 0;text-decoration:none">Lagschema →</a><h1>◷ Skift<span>kollen</span></h1>
 <section>Skiftlängd<nav id="choices"></nav>
@@ -73,7 +73,7 @@ nav#choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#choices butto
 <div id=people class=team-grid></div><p id=saved>Namnen och dagens lag sparas automatiskt i den här webbläsaren.</p><div class=name-actions><button type=button onclick="$('names').open=false;clearSelection()">Klar</button></div></details>
 <div class="grid times"><label>Jobbtid (min)<input type=number inputmode=numeric required min=1 max=720 id=minutes value=60></label><label>Ledig tid (min)<input type=number inputmode=numeric required min=0 max=1440 id=rest value=90></label></div>
 <details><summary>Beräkna ledig tid från bemanning</summary><div class=grid><label>Jobbar samtidigt<input id=staff type=number min=1 max=40 required value=2></label><button onclick="calculate()">Räkna ut ledig tid</button></div><p id=msg></p></details>
-<p id=note></p><div id=historySave><h2>Spara skift i historiken</h2><div class=history-controls><label>Skiftets datum<input id=historyDate type=date required></label><button type=button id=saveHistory>Spara skift</button></div><small>Sparar det beräknade skiftet med dagens lag. Samma datum och starttid uppdaterar tidigare sparat skift.</small><p id=historyMessage role=status></p></div></section><div id=result aria-live=polite></div></main>
+<p id=note></p><div id=historySave><h2>Skifthistorik</h2><p id=autoHistoryStatus role=status>Automatisk sparning när skiftet pågår och alla platser har namn.</p><details><summary>Spara eller efterregistrera manuellt</summary><div class=history-controls><label>Skiftets datum<input id=historyDate type=date required></label><button type=button id=saveHistory>Spara skift</button></div><small>Samma datum och starttid uppdaterar tidigare sparat skift.</small><p id=historyMessage role=status></p></details></div></section><div id=result aria-live=polite></div></main>
 <dialog id="personal" aria-labelledby="who"><div id="sheet"><button id="back" onclick="closeSchedule()">← Tillbaka till gruppen</button><div id="plan"></div></div></dialog>
 <script>
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0')
@@ -249,7 +249,7 @@ a.at(-1).end=t+1
 }
 return {a,total}}
 const historyKey='skiftkollen.shiftHistory.v1'
-let currentSnapshot=null
+let currentSnapshot=null,snapshotComplete=false,autoTimer=null,armedDay='',lastAutoStatus=''
 function localDateKey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function defaultHistoryDate(){
  const d=new Date(),start=Number($('start').valueAsNumber)/60000
@@ -264,15 +264,66 @@ function historyRecords(){
  if(!Array.isArray(data))throw Error('Ogiltig historik')
  return data
 }
+// An active shift is keyed to the local start date, including an overnight shift.
+function activeShiftDay(snapshot,now=new Date()){
+ if(!snapshot)return ''
+ const [h,m]=snapshot.start.split(':').map(Number)
+ const start=h*60+m,current=now.getHours()*60+now.getMinutes()+now.getSeconds()/60
+ const elapsed=(current-start+1440)%1440
+ if(elapsed>=snapshot.lengthMin)return ''
+ const d=new Date(now)
+ if(current<start)d.setDate(d.getDate()-1)
+ return localDateKey(d)
+}
+function comparable(item){
+ return JSON.stringify([item.date,item.start,item.lengthMin,item.workMin,item.restMin,item.selected,item.people])
+}
+function upsertHistory(snapshot,day,source,now=new Date()){
+ const records=historyRecords()
+ let index=records.findIndex(x=>x?.date===day&&x?.start===snapshot.start)
+ // Adjustments to the start time of an already active automatic shift should
+ // replace that ongoing entry, not create a second overlapping entry.
+ if(index<0&&source==='auto'){
+  const overlapping=records.map((record,i)=>({record,i})).filter(({record})=>record?.source==='auto'&&record.date===day&&activeShiftDay(record,now)===day)
+  if(overlapping.length===1)index=overlapping[0].i
+ }
+ const old=index>=0?records[index]:null
+ const item={...snapshot,date:day,source:source==='manual'||old?.source==='manual'||(old&&!old.source)?'manual':'auto',savedAt:now.toISOString()}
+ if(old&&old.source===item.source&&comparable(old)===comparable(item))return {updated:false,existed:true,item:old}
+ if(index>=0)records[index]=item;else records.push(item)
+ localStorage.setItem(historyKey,JSON.stringify(records))
+ return {updated:true,existed:index>=0,item}
+}
+function setAutoStatus(message,saved=false){
+ const signature=message+'|'+saved
+ if(signature===lastAutoStatus)return
+ lastAutoStatus=signature
+ $('autoHistoryStatus').textContent=message
+ $('autoHistoryStatus').dataset.saved=String(saved)
+}
+function autoSave(allowHidden=false,now=new Date()){
+ if(!allowHidden&&document.hidden)return
+ if(!currentSnapshot){setAutoStatus('Kontrollera skiftinställningarna.');return}
+ if(!snapshotComplete){setAutoStatus('Välj namn på alla platser för automatisk sparning.');return}
+ const day=activeShiftDay(currentSnapshot,now)
+ if(!day||day!==armedDay){setAutoStatus('Historiken sparas automatiskt när skiftet pågår.');return}
+ try{
+  upsertHistory(currentSnapshot,day,'auto',now)
+  setAutoStatus('✓ Sparat i historiken · '+day+' · '+currentSnapshot.start,true)
+ }catch{setAutoStatus('Kunde inte spara historiken. Kontrollera webbläsarens lagring.')}
+}
+function scheduleAuto(){
+ clearTimeout(autoTimer)
+ if(!currentSnapshot){setAutoStatus('Kontrollera skiftinställningarna.');return}
+ if(!document.hidden)armedDay=activeShiftDay(currentSnapshot)||localDateKey(new Date())
+ autoTimer=setTimeout(()=>autoSave(),650)
+}
 function saveHistory(){
  if(!currentSnapshot||!$('historyDate').validity.valid){$('historyMessage').textContent='Kontrollera datum och skiftinställningar.';return}
  const day=$('historyDate').value
- const item={...currentSnapshot,date:day,savedAt:new Date().toISOString()}
  try{
-  const records=historyRecords(),index=records.findIndex(x=>x?.date===day&&x?.start===item.start)
-  if(index>=0)records[index]=item;else records.push(item)
-  localStorage.setItem(historyKey,JSON.stringify(records))
-  $('historyMessage').textContent=(index>=0?'Skiftet uppdaterades':'Skiftet sparades')+' · '+day+' · '+item.start
+  const result=upsertHistory(currentSnapshot,day,'manual')
+  $('historyMessage').textContent=(result.existed?'Skiftet uppdaterades':'Skiftet sparades')+' · '+day+' · '+currentSnapshot.start
  }catch{$('historyMessage').textContent='Historiken kunde inte sparas. Kontrollera webbläsarens lagring.'}
 }
 $('historyDate').value=defaultHistoryDate()
@@ -284,8 +335,8 @@ $('choices').innerHTML=shiftLengths.map(m=>'<button class="'+(m===lengthMin?'act
 let n=+$('count').value,r=+$('rest').value,w=+$('minutes').value,L=lengthMin,s=$('start').valueAsNumber/60000
 editNames(n)
 $('result').innerHTML=''
-currentSnapshot=null;$('saveHistory').disabled=true;$('historyMessage').textContent=''
-if(['start','count','minutes','rest'].some(id=>!$(id).validity.valid)){$('note').textContent='Ange starttid, 1–40 personer, 1–720 min jobb och 0–1 440 min ledigt i hela minuter.';return}
+currentSnapshot=null;snapshotComplete=false;$('saveHistory').disabled=true;$('historyMessage').textContent='';clearTimeout(autoTimer)
+if(['start','count','minutes','rest'].some(id=>!$(id).validity.valid)){$('note').textContent='Ange starttid, 1–40 personer, 1–720 min jobb och 0–1 440 min ledigt i hela minuter.';scheduleAuto();return}
 person=Math.min(n-1,person)
 $('me').innerHTML=Array.from({length:n},(_,i)=>'<option value="'+i+'" '+(i===person?'selected':'')+'>'+displayName(i)+'</option>').join('')
 let time=t=>pad(Math.floor((s+t)/60)%24)+':'+pad((s+t)%60)
@@ -295,7 +346,9 @@ let rows=Array.from({length:n},(_,i)=>schedule(n,r,w,L,i,coverage)).sort((x,y)=>
  return a.on!==b.on ? Number(b.on)-Number(a.on) : a.on ? b.end-a.end : a.end-b.end
 })
 currentSnapshot={start:$('start').value,lengthMin:L,workMin:w,restMin:r,selected:person,people:rows.map(({a,total},i)=>({name:roster[i]?.trim()||'Person '+(i+1),total,periods:a.map(x=>({...x}))}))}
+snapshotComplete=roster.slice(0,n).filter(name=>name?.trim()).length===n
 $('saveHistory').disabled=false
+scheduleAuto()
 let {a,total}=rows[person],last=a.at(-1)
 let lo=Math.min(...coverage),hi=Math.max(...coverage)
 $('note').textContent=duration(w)+' jobb och '+duration(r)+' ledigt per omgång. Den som jobbar längst vid skiftstart står först. Den som är ledig längst i början står sist. Bemanning under skiftet är '+(lo===hi?lo:lo+'–'+hi)+' av '+n+'.'+(lo===0?' Obs! Ingen jobbar under '+duration(coverage.filter(x=>!x).length)+' av skiftet.':'')
@@ -347,6 +400,12 @@ function refreshClock(){
 }
 setInterval(refreshClock,1000)
 document.addEventListener('visibilitychange',refreshClock)
+setInterval(()=>autoSave(),15000)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){clearTimeout(autoTimer);autoSave(true)}
+ else scheduleAuto()
+})
+window.addEventListener('pagehide',()=>{clearTimeout(autoTimer);autoSave(true)})
 let returnTo
 function openSchedule(index){
  returnTo=document.activeElement?.classList.contains('summary')?'.summary':'.chosen'
