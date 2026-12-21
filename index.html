@@ -42,9 +42,9 @@ body:has(dialog[open]){overflow:hidden}
 .row small,.row b:last-child,#who+b{flex-shrink:0}
 @media(max-width:480px){.row .line{flex-wrap:wrap}.row b:first-child{flex-basis:100%}}
 
-#rail{position:relative}
-#needle{position:absolute;top:-5px;height:23px;width:3px;transform:translateX(-50%);background:white;box-shadow:0 0 0 1px #12354a88;border-radius:4px}
-#needle:before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-4px;width:9px;height:9px;border-radius:50%;background:#ffbc53;border:2px solid white}
+#rail,.group-rail{position:relative}.group-rail{margin-top:8px}.group-rail .track{margin-top:0}.group-needle{pointer-events:none}.group-needle[hidden]{display:none}#groupNow{color:#07695e;font-size:13px;font-weight:650;white-space:nowrap}#groupNow[hidden]{display:none}
+#needle,.group-needle{position:absolute;top:-5px;height:23px;width:3px;transform:translateX(-50%);background:white;box-shadow:0 0 0 1px #12354a88;border-radius:4px}
+#needle:before,.group-needle:before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-4px;width:9px;height:9px;border-radius:50%;background:#ffbc53;border:2px solid white}
 #liveBox{border-radius:14px;padding:13px;margin:0 0 12px;background:#e6f5ff;color:#075984}
 #liveBox.off{background:#dff8ef;color:#075e48}
 #liveBox.idle{background:#eff4f6;color:#425969}
@@ -62,7 +62,7 @@ nav#choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#choices butto
 #names .name-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px}#names .name-head b{font-size:15px}#names button{margin:0;align-self:stretch}#names .plain{background:white;color:#07695e;width:auto;padding:8px 10px;font-size:14px;font-weight:650}#names .name-pool,#names .team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#names .name-chip{background:#e4f6f1;color:#124c44;font-weight:650;min-height:44px;text-align:left;padding:9px 10px;overflow-wrap:anywhere;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}#names .name-chip[data-used=true]{background:#e8eef0;color:#52636e}#names .name-chip[aria-pressed=true],#names .team-place[aria-pressed=true]{background:#12354a;color:white;outline:2px solid #61c6ac;outline-offset:-2px}#names .team-cell{display:flex;min-width:0;border:1px solid #cddbe0;border-radius:10px;overflow:hidden;background:#f8fbfc}#names .team-place{flex:1;background:transparent;color:#16344a;border:0;text-align:left;padding:8px 10px;min-height:58px;overflow-wrap:anywhere;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#names .team-place small{display:block;color:inherit;font-weight:400}#names .team-place b{font-size:15px}#names .team-place[data-empty=true] b{color:#59707e;font-weight:500}#names .team-place[aria-pressed=true] b{color:white}#names .remove-slot{width:36px;border:0;border-left:1px solid #dfe8eb;background:transparent;color:#476374;font-size:20px;padding:5px}#names .remove-slot:disabled{opacity:.3}#names textarea{font:inherit;width:100%;margin:8px 0;min-height:115px;padding:10px;border:1px solid #cddbe0;border-radius:10px;color:inherit;resize:vertical}#names .name-actions{display:flex;gap:8px;margin-top:12px}#names .name-actions button{flex:1;width:auto}#names .name-hint{margin:8px 0;color:#486272;font-size:14px}#names .team-cell.drop-over,.row.drop-over{outline:2px solid #008474;background:#d7f4e9}.name-ghost{position:fixed;pointer-events:none;z-index:2000;transform:translate(-50%,-115%);padding:10px 14px;background:#12354a;color:white;border-radius:10px;box-shadow:0 6px 20px #0003;font-weight:650;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#names [hidden]{display:none!important}
 #historySave{margin-top:10px;padding-top:8px;border-top:1px solid #e7eef0}#historySave h2{font-size:17px;margin-bottom:8px}#historySave .history-controls{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;align-items:end}#historySave button{background:white;color:#07695e;font-weight:650;min-height:36px;padding:6px;width:auto;justify-self:start;font-size:14px}#historySave button:disabled{opacity:.5;cursor:default}#historySave input{min-width:0}#historyMessage{color:#07695e;font-size:14px}#historySave small{display:block;color:#486272;line-height:1.4;margin-top:8px}#historySave .history-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#historySave .history-controls label{min-width:0}#historySave input[type=date]{box-sizing:border-box;max-width:100%;min-width:0;padding:8px 4px;appearance:none;-webkit-appearance:none}#autoHistoryStatus{font-size:14px;line-height:1.4;color:#486272;margin:5px 0 0}#autoHistoryStatus[data-saved=true]{color:#07695e;font-weight:650}#historySave details{margin-top:10px}#historySave summary{font-weight:600}@media(max-width:480px){#historySave .history-controls{grid-template-columns:1fr}}
 </style>
-<main><a id="calendarLink" href="schema.html?v=20261221c" style="float:right;color:#07695e;font-weight:650;font-size:15px;padding:8px 0;text-decoration:none">Lagschema →</a><h1>◷ Skift<span>kollen</span></h1>
+<main><a id="calendarLink" href="schema.html?v=20261221d" style="float:right;color:#07695e;font-weight:650;font-size:15px;padding:8px 0;text-decoration:none">Lagschema →</a><h1>◷ Skift<span>kollen</span></h1>
 <section>Skiftlängd<nav id="choices"></nav>
 <div class=grid><label>Skiftstart<input id=start type=time required value="06:00"></label><label>Min plats<select id=me></select></label><label>Antal personer<input id=count type=number min=1 max=40 required value=5></label><label>Mitt lag<select id=lag><option value=0>Automatiskt</option><option value=1>Lag 1</option><option value=2>Lag 2</option></select></label></div>
 <details id=names><summary id=teamTitle>Dagens lag</summary>
@@ -286,7 +286,12 @@ function saveHistory(){
 $('historyDate').value=defaultHistoryDate()
 $('historyDate').addEventListener('change',()=>{$('historyMessage').textContent=''})
 $('saveHistory').onclick=saveHistory
+function elapsedShiftSeconds(now,start){
+ const seconds=now.getHours()*3600+now.getMinutes()*60+now.getSeconds()
+ return (seconds-start*60+86400)%86400
+}
 function render(){
+groupTick=()=>{}
 let dot=b=>'<i class="'+(b?'work':'free')+'"></i>'
 $('choices').innerHTML=shiftLengths.map(m=>'<button class="'+(m===lengthMin?'active':'')+'" onclick="lengthMin='+m+';saveSettings({lengthMin});render()">'+String(m/60).replace('.',',')+' h</button>').join('')
 let n=+$('count').value,r=+$('rest').value,w=+$('minutes').value,L=lengthMin,s=$('start').valueAsNumber/60000
@@ -309,7 +314,7 @@ scheduleAuto()
 let {a,total}=rows[person],last=a.at(-1)
 let lo=Math.min(...coverage),hi=Math.max(...coverage)
 $('note').textContent=duration(w)+' jobb och '+duration(r)+' ledigt per omgång. Den som jobbar längst vid skiftstart står först. Den som är ledig längst i början står sist. Bemanning under skiftet är '+(lo===hi?lo:lo+'–'+hi)+' av '+n+'.'+(lo===0?' Obs! Ingen jobbar under '+duration(coverage.filter(x=>!x).length)+' av skiftet.':'')
-$('result').innerHTML='<button class="summary" onclick="openSchedule(person)" aria-haspopup="dialog"><div class=line><b>'+displayName(person)+'</b>'+time(0)+' – '+time(L)+'</div><strong>'+(last.on?'Jobbar till '+time(L):'<em>Ledig från '+time(last.start)+'</em>')+'</strong>Jobb '+duration(total)+' &nbsp; · &nbsp; Ledigt '+duration(L-total)+'<footer class=line>Visa mitt schema <span>→</span></footer></button><section><h2>Hela gruppen</h2><small>'+dot(true)+'Jobb &nbsp; '+dot(false)+'Ledigt &nbsp; · &nbsp; Välj en rad för detaljer</small>'+rows.map(({a,total},i)=>'<button class="row '+(person===i?'chosen':'')+'" data-team-target="'+i+'" aria-haspopup="dialog" onclick="groupClick('+i+')"><div class=line><b>'+displayName(i)+'</b><small>'+duration(total)+' jobb</small><b>'+(a.at(-1).on?'Jobbar till slut':'Ledig '+time(a.at(-1).start))+'</b></div><div class=track>'+a.map(x=>'<div class="'+(x.on?'work':'free')+'" style="flex:'+(x.end-x.start)+'"></div>').join('')+'</div></button>').join('')+'<small class=line>'+[0,L/2,L].map(t=>'<span>'+time(t)+'</span>').join('')+'</small></section>'
+$('result').innerHTML='<button class="summary" onclick="openSchedule(person)" aria-haspopup="dialog"><div class=line><b>'+displayName(person)+'</b>'+time(0)+' – '+time(L)+'</div><strong>'+(last.on?'Jobbar till '+time(L):'<em>Ledig från '+time(last.start)+'</em>')+'</strong>Jobb '+duration(total)+' &nbsp; · &nbsp; Ledigt '+duration(L-total)+'<footer class=line>Visa mitt schema <span>→</span></footer></button><section><h2 class=line>Hela gruppen <small id=groupNow hidden></small></h2><small>'+dot(true)+'Jobb &nbsp; '+dot(false)+'Ledigt &nbsp; · &nbsp; Välj en rad för detaljer</small>'+rows.map(({a,total},i)=>'<button class="row '+(person===i?'chosen':'')+'" data-team-target="'+i+'" aria-haspopup="dialog" onclick="groupClick('+i+')"><div class=line><b>'+displayName(i)+'</b><small>'+duration(total)+' jobb</small><b>'+(a.at(-1).on?'Jobbar till slut':'Ledig '+time(a.at(-1).start))+'</b></div><div class=group-rail><div class=track>'+a.map(x=>'<div class="'+(x.on?'work':'free')+'" style="flex:'+(x.end-x.start)+'"></div>').join('')+'</div><span class=group-needle hidden aria-hidden=true></span></div></button>').join('')+'<small class=line>'+[0,L/2,L].map(t=>'<span>'+time(t)+'</span>').join('')+'</small></section>'
 $('plan').innerHTML=`<header>
 <div class=line><h1 id=who>${displayName(person)}</h1><b>${time(0)} – ${time(L)}</b></div>
 <strong>${last.on?'Jobbar till '+time(L):'<em>Ledig från '+time(last.start)+'</em>'}</strong>
@@ -318,12 +323,22 @@ $('plan').innerHTML=`<header>
 <small class=line><span>${time(0)}</span><span>${time(L/2)}</span><span>${time(L)}</span></small></header>
 <section><h2 class=line>Skiftets tider <time id=localTime></time></h2>
 <div id=liveBox><div class=line><b id=statusNow></b><b id=remaining></b></div><div class=line><span id=upNext></span></div></div>${a.map(x=>`<div class="slot ${x.on?'on':'off'}"><div><b>${time(x.start)} – ${time(x.end)}</b><small>${duration(x.end-x.start)}</small></div><span>${x.on?'Jobb':'Ledigt'}</span></div>`).join('')}</section>`
+ const needles=$('result').querySelectorAll('.group-needle'),groupNow=$('groupNow')
+ groupTick=()=>{
+  const now=new Date(),elapsed=elapsedShiftSeconds(now,s),active=elapsed<L*60
+  for(const needle of needles){
+   needle.hidden=!active
+   if(active)needle.style.left=100*elapsed/(L*60)+'%'
+  }
+  groupNow.hidden=!active
+  if(active)groupNow.textContent='Nu '+pad(now.getHours())+':'+pad(now.getMinutes())
+ }
+ groupTick()
  let previous=null
  const slots=$('plan').querySelectorAll('.slot')
  tick=()=>{
   const now=new Date()
-  const seconds=now.getHours()*3600+now.getMinutes()*60+now.getSeconds()
-  const elapsed=(seconds-s*60+86400)%86400
+  const elapsed=elapsedShiftSeconds(now,s)
   const i=a.findIndex(x=>elapsed<x.end*60)
   const x=a[i]
   $('localTime').textContent=pad(now.getHours())+':'+pad(now.getMinutes())
@@ -351,9 +366,11 @@ $('plan').innerHTML=`<header>
  }
  if($('personal').open)tick()
 }
-let tick=()=>{}
+let tick=()=>{},groupTick=()=>{}
 function refreshClock(){
- if($('personal').open&&!document.hidden)tick()
+ if(document.hidden)return
+ groupTick()
+ if($('personal').open)tick()
 }
 setInterval(refreshClock,1000)
 document.addEventListener('visibilitychange',refreshClock)
