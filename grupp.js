@@ -16,12 +16,23 @@
       names:Array.from({length:n},(_,i)=>roster[i] || '')}
   }
   const signature = () => JSON.stringify(snapshot())
-  function show(text = message) {
-    message = text
+  let confirmed = 0
+  function show(text,ok=false) {
+    if (text!==undefined) {
+      message=text
+      confirmed=ok ? Date.now() : 0
+    }
+    const label=$('syncLabel')
+    const valid=confirmed && Date.now()-confirmed<35000 && following() && get(codeKey) && navigator.onLine!==false
+    label.dataset.ok=String(!!valid)
+    const hint=!get(codeKey) ? 'Ange lagkod' : navigator.onLine===false ? 'Offline' :
+      !team() ? 'Välj Mitt lag' : following() ? 'Lag '+team() : 'Dela pass eller följ laget'
+    label.textContent=valid ? '✓ Synkad · Lag '+team() : 'Ej synkad · '+(/^(Fel lagkod|Kontrollera lagkoden|Kunde inte kontrollera)/.test(message)?'Kontrollera lagkoden':message.includes('Väntar på')?'Väntar på pass':message.startsWith('Lagkod godkänd')?'Lagkod godkänd':hint)
+    $('homeCode').disabled=busy
     if (!$('groupShare')) return
     $('groupShare').disabled = $('groupFollow').disabled = busy
     $('groupFollow').textContent = following() ? 'Sluta följa' : 'Följ laget'
-    $('groupStatus').textContent = message || (!get(codeKey) ? 'Ange lagkoden i Lagschema först.' :
+    $('groupStatus').textContent = message || (!get(codeKey) ? 'Ange lagkoden högst upp först.' :
       !team() ? 'Välj Lag 1 eller Lag 2 under Mitt lag för att dela pass.' :
       following() ? 'Följer Lag '+team() : 'Lag '+team()+' · Dela tider och namn i platsordning. Min plats är personlig.')
   }
@@ -50,9 +61,10 @@
   }
   async function sync(mode) {
     if (busy) return
+    if (navigator.onLine===false) return show('Ej synkad · Offline')
     const lag=team(), code=get(codeKey), base=signature(), date=defaultHistoryDate()
     if (!lag) return show('Välj Lag 1 eller Lag 2 under Mitt lag först.')
-    if (!code) return show('Ange lagkoden i Lagschema först.')
+    if (!code) return show('Ange lagkoden högst upp först.')
     if (mode==='auto' && (!following() || document.hidden || drag || $('personal').open ||
         $('names').open || document.activeElement?.matches('input,textarea,select'))) return
     if (mode==='auto' && state.base!==base) { state=null;remember(null);show('Lokala ändringar. Välj Dela pass eller Följ laget igen.');return }
@@ -65,15 +77,15 @@
     if (mode==='join' && $('names').open) return show('Stäng Dagens lag innan du följer laget.')
     if (mode==='join' && !confirm('Följ Lag '+lag+'? Delade pass ersätter dina lokala tider och platser. Din namnlista behålls.')) return
     busy=true
-    show(mode==='auto' ? message : 'Ansluter…')
+    show(mode==='auto' ? undefined : 'Ansluter…')
     try {
       const response=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+code,'Content-Type':'application/json'},
         body:JSON.stringify(body),signal:AbortSignal.timeout(10000)})
-      if (response.status===401) throw Error('Kontrollera lagkoden i Lagschema.')
+      if (response.status===401) throw Error('Kontrollera lagkoden högst upp.')
       if (response.status===400) throw Error('Kontrollera att Cloudflare har den nya gruppkoden.')
       if (!response.ok) throw Error()
       const data=await response.json()
-      if (!Object.hasOwn(data,'group')) throw Error()
+      if (!Object.hasOwn(data,'group') || navigator.onLine===false) throw Error()
       if (lag!==team() || code!==get(codeKey) || base!==signature()) {show('');return}
       const group=data.group
       if (mode==='join') { state={team:lag,base}; remember(state) }
@@ -81,6 +93,7 @@
       let check=false
       if (group) {
         const s=group.shift, now=new Date()
+        if (!group.revision || !s || !Array.isArray(s.names)) throw Error()
         if (group.date!==localDateKey(now) && activeShiftDay(s,now)!==group.date && mode!=='send')
           return show('Följer Lag '+lag+' · Väntar på dagens pass.')
         if (mode!=='send' && state.revision!==group.revision) {
@@ -91,7 +104,7 @@
         }
         state={team:lag,base:signature(),revision:group.revision,check:check || (state?.revision===group.revision && state.check)}
         remember(state)
-        show('Lag '+lag+' · '+group.date+' · '+s.start+' · '+(mode==='send'?'Pass delat':'Synkat')+(state.check?' · Välj Min plats.':''))
+        show('Lag '+lag+' · '+group.date+' · '+s.start+' · '+(mode==='send'?'Pass delat':'Synkad')+(state.check?' · Välj Min plats.':''),true)
       } else show('Följer Lag '+lag+' · Väntar på ett delat pass.')
     } catch(e) { show(e.message?.startsWith('Kontrollera') ? e.message : 'Kunde inte synka passet. Kontrollera anslutningen.') }
     finally { busy=false; show() }
@@ -104,10 +117,37 @@
     }
   })
   $('lag').addEventListener('change',()=>{state=null;remember(null);show('')})
-  $('me').addEventListener('change',()=>{if(following()){state.check=false;remember(state);show('')}})
-  function refresh(){if(following() && get(codeKey)) sync('auto');else show('')}
+  $('me').addEventListener('change',()=>{if(following()){state.check=false;remember(state);show()}})
+  $('homeCode').onclick=async()=>{
+    const old=get(codeKey)
+    const code=prompt(old ? 'Ange en ny lagkod. Lämna tomt och tryck OK för att koppla från.' : 'Ange lagkoden för både grupp och ledighet. Den sparas på denna enhet.')?.trim()
+    if (old && code==='' && confirm('Koppla från grupp och ledighet på denna enhet?')) {
+      try { localStorage.removeItem(codeKey) } catch {return show('Kunde inte radera koden.')}
+      state=null;remember(null);show('');return
+    }
+    if(!code) return
+    busy=true
+    show('Kontrollerar lagkod…')
+    try {
+      const response=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+code,'Content-Type':'application/json'},
+        body:JSON.stringify({start:localDateKey(new Date())}),signal:AbortSignal.timeout(10000)})
+      if(response.status===401) return show('Fel lagkod. Försök igen.')
+      if(!response.ok || !Array.isArray(await response.json())) throw Error()
+      localStorage.setItem(codeKey,code)
+      if(old!==code){state=null;remember(null)}
+      show('Lagkod godkänd. '+(team()?'Välj Dela pass eller Följ laget.':'Välj Lag 1 eller Lag 2 under Mitt lag.'))
+    } catch {show('Kunde inte kontrollera eller spara lagkoden.')}
+    finally {busy=false;show()}
+    if(following()) sync('auto')
+  }
+  window.addEventListener('offline',()=>show('Ej synkad · Offline'))
+  window.addEventListener('online',refresh)
+  window.addEventListener('storage',e=>{
+    if(e.key===codeKey || e.key===null){state=null;remember(null);show('')}
+  })
+  function refresh(){show('');if(following() && get(codeKey)) sync('auto');else show('')}
   window.addEventListener('pageshow',refresh)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
-  setInterval(()=>{if(following())sync('auto')},15000)
+  setInterval(()=>{if(following()){if(confirmed && Date.now()-confirmed>=35000)show('Ej synkad · Väntar på uppdatering.');sync('auto')}},15000)
   window.groupControls()
 })()
