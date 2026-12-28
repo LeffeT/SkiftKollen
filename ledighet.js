@@ -99,7 +99,7 @@
   form.onsubmit = event => {
     event.preventDefault()
     const name = input.value.trim().replace(/\s+ledig$/i,'').trim()
-    if (!code) byId('leaveMsg').textContent = 'Stäng rutan och tryck på Lagkod under schemat.'
+    if (!code) byId('leaveMsg').textContent = 'Stäng rutan och tryck på Lagkod högst upp på schemasidan.'
     else if (name) sync({day:openDay,team:+team.value,name})
   }
   window.leaveDay = () => {
