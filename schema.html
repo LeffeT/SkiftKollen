@@ -27,11 +27,14 @@ article p{font-size:13px;text-align:center;margin:0 10px 14px}
 #leaveForm input,#leaveForm select,#leaveForm button,#leaveConnect{padding:9px;border:1px solid #b2ccca;border-radius:9px;font:inherit;font-size:16px;background:white;color:#10354a;width:auto;max-width:100%;overflow-wrap:anywhere}
 #leaveForm input{flex:1;min-width:110px}
 #leaveForm #leaveSave,#leaveConnect{background:#07695e;color:white}
-#leaveBar{justify-content:space-between;font-size:14px}
+#leaveBar{justify-content:space-between;font-size:14px;margin:0 0 12px;padding:8px 12px;background:white;border-radius:14px;color:#07695e;font-weight:650}
+#leaveStatus{flex:1;min-width:120px}
+#leaveConnect{min-height:44px;padding-inline:16px;font-weight:700}
 </style>
 <main><a href="./?v=20261221d">← Skiftkollen</a><h1>Lagschema</h1>
+<div id=leaveBar><span id=leaveStatus role=status></span><button id=leaveConnect>Lagkod</button></div>
 <article><header><nav><button id=prev aria-label="Föregående vecka">‹</button><select id=week aria-label="Välj vecka"></select><button id=next aria-label="Nästa vecka">›</button></nav><label><select id=calendarYear aria-label="Välj år"></select></label><small id=weekRange></small><small id=same></small></header>
-<table aria-label="Veckans arbetspass"><thead><tr><th>Dag</th><th>Lag 1</th><th>Lag 2</th></tr></thead><tbody id=days></tbody><tfoot><tr id="sum"></tr></tfoot></table><div id=leaveBar><span id=leaveStatus role=status></span><button id=leaveConnect>Lagkod</button></div><p id=weekHistory>Tryck på en dag för ledighet och historik.</p><p>Tiderna i tabellen är beräknade utan rastavdrag.</p></article>
+<table aria-label="Veckans arbetspass"><thead><tr><th>Dag</th><th>Lag 1</th><th>Lag 2</th></tr></thead><tbody id=days></tbody><tfoot><tr id="sum"></tr></tfoot></table><p id=weekHistory>Tryck på en dag för ledighet och historik.</p><p>Tiderna i tabellen är beräknade utan rastavdrag.</p></article>
 <details open><summary>Alla veckor</summary><div id=overview></div></details>
 <details><summary>Skifttider</summary><div id=legend></div></details>
 <footer>Planerat lagschema vecka 44–53 och 1–30 · Historik alla veckor · Nattpass visas på startdagen.</footer></main><dialog id=historyDialog aria-labelledby=historyTitle><div class=history-top><h2 id=historyTitle>Skifthistorik</h2><button id=closeHistory aria-label="Stäng historiken">×</button></div><form id=leaveForm>
@@ -42,7 +45,7 @@ article p{font-size:13px;text-align:center;margin:0 10px 14px}
 <small>Alla med lagkoden kan se och ta bort ledighet.</small>
 <div id=leaveMsg role=status></div></form><div id=historyBody></div></dialog>
 <script src="shift-history.js?v=20261221c"></script>
-<script src="ledighet.js"></script>
+<script src="ledighet.js?v=20261228b"></script>
 <script>
 const $=id=>document.getElementById(id)
 const {codes,rotation,plannedWeeks,teamFor}=window.ShiftHistory
