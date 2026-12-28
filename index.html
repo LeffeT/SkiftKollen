@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./skiftkollen-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./skiftkollen-32.png">
 <style>
+[hidden]{display:none!important}
 *{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#16344a;font:16px system-ui;font-variant-numeric:tabular-nums}main{max-width:780px;margin:auto;padding:20px 14px}h1{font-size:26px;letter-spacing:-1px;margin:0 0 18px}h1 span{color:#008474}section,header{padding:18px;border-radius:20px;background:white;margin-bottom:14px}header{background:#12354a;color:white}h2{font-size:19px;margin:0 0 12px}strong{font-size:29px;display:block;margin:6px 0}small,p,label{font-size:14px}p{line-height:1.55;margin:10px 0 0}nav,.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}nav{margin:8px 0 15px}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #cddbe0;border-radius:10px;padding:10px 5px;width:100%;min-width:0;cursor:pointer}label{min-width:0}input,select{display:block;font-size:16px;margin-top:5px;height:45px}button.active{background:#12354a;color:white}details{margin-top:14px}summary{cursor:pointer;font-size:14px;color:#07695e}details .grid{margin-top:12px;grid-template-columns:1fr 1fr}.row{display:block;text-align:left;border:0;padding:12px 9px;margin:4px 0}.chosen{background:#eff6fa;outline:1px solid #abc8d5}.line{display:flex;justify-content:space-between;align-items:center;gap:6px}.track{display:flex;overflow:hidden;border-radius:6px;height:15px;margin-top:8px}.work,.free{background:#137baf}.free{background:#91e2c6}i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}em{font-style:normal;color:#99efd1}.period{padding:11px 0;border-top:1px solid #e7eef0} @media(max-width:550px){.grid{grid-template-columns:1fr 1fr}section,header{padding:14px}.row{font-size:14px}small{font-size:13px}}
 .grid,.times{grid-template-columns:repeat(2,1fr);margin-top:12px}details button{align-self:end;background:#12354a;color:white}
 .summary{display:block;background:#12354a;color:white;text-align:left;border:none;border-radius:20px;padding:17px;margin-bottom:14px}
@@ -74,17 +75,20 @@ nav#choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#choices butto
 </style>
 <main><a id="calendarLink" href="schema.html?v=20261228c" style="float:right;color:#07695e;font-weight:650;font-size:15px;padding:8px 0;text-decoration:none">Lagschema →</a><h1>◷ Skift<span>kollen</span></h1>
 <div id="syncBar"><span id="syncLabel" role="status">Ej synkad</span><button type="button" id="homeCode">Lagkod</button></div>
-<section>Skiftlängd<nav id="choices"></nav>
-<div class=grid><label>Skiftstart<input id=start type=time required value="06:00"></label><label>Min plats<select id=me></select></label><label>Antal personer<input id=count type=number min=1 max=40 required value=5></label><label>Mitt lag<select id=lag><option value=0>Automatiskt</option><option value=1>Lag 1</option><option value=2>Lag 2</option></select></label></div>
-<details id=names><summary id=teamTitle>Dagens lag</summary>
+<section><b id=dayTitle></b><div id=dayRange style="font-size:1.35rem;color:#07695e;margin:6px 0"></div><small id=dayInfo></small>
+<progress id=dayProgress style="width:100%;accent-color:#078577" max=1></progress><div id=dayStatus></div>
+<div class=grid><label>Min plats<select id=me></select></label><label>Mitt lag<select id=lag><option value=0>Automatiskt</option><option value=1>Lag 1</option><option value=2>Lag 2</option></select></label></div><details id=names><summary id=teamTitle>Dagens lag</summary>
 <div class=name-head><b>Namnlista</b><button type=button class=plain id=editList>Ändra namnlista</button></div>
 <div id=nameEditor hidden><label for=nameText>Ett namn per rad</label><textarea id=nameText rows=5 placeholder="Skriv ett namn per rad"></textarea><div class=name-actions><button type=button class=plain id=cancelList>Avbryt</button><button type=button id=saveList>Spara namnlista</button></div></div>
 <div id=namePool class=name-pool></div><p class=name-hint id=teamHint aria-live=polite>Dra ett namn till en plats, eller tryck på namnet och sedan på platsen.</p>
 <div class=name-head><b>Platser i gruppen</b><button type=button class=plain id=clearTeam>Töm laget</button></div>
 <div id=people class=team-grid></div><p id=saved>Namnen och dagens lag sparas automatiskt i den här webbläsaren.</p><div class=name-actions><button type=button onclick="$('names').open=false;clearSelection()">Klar</button></div></details>
-<div class="grid times"><label>Jobbtid (min)<input type=number inputmode=numeric required min=1 max=720 id=minutes value=60></label><label>Ledig tid (min)<input type=number inputmode=numeric required min=0 max=1440 id=rest value=90></label></div>
+<p id=summaryTime></p>
+<details id=options><summary>Skiftinställningar</summary>
+<button type=button id=manual>Ändra dagens tider</button><button type=button id=resetDay>Återgå till lagschemat</button>
+<div id=timing>Skiftlängd<nav id="choices"></nav><label>Skiftstart<input id=start type=time required value="06:00"></label></div><label>Antal personer<input id=count type=number min=1 max=40 required value=5></label><div class="grid times"><label>Jobbtid (min)<input type=number inputmode=numeric required min=1 max=720 id=minutes value=60></label><label>Ledig tid (min)<input type=number inputmode=numeric required min=0 max=1440 id=rest value=90></label></div>
 <details><summary>Beräkna ledig tid från bemanning</summary><div class=grid><label>Jobbar samtidigt<input id=staff type=number min=1 max=40 required value=2></label><button onclick="calculate()">Räkna ut ledig tid</button></div><p id=msg></p></details>
-<p id=note></p><div id=historySave><p id=autoHistoryStatus role=status>Automatisk sparning när skiftet pågår och alla platser har namn.</p><details><summary>Efterregistrera annan dag</summary><div class=history-controls><label>Skiftets datum<input id=historyDate type=date required></label><button type=button id=saveHistory>Spara skift</button></div><small>Samma lag, datum och starttid uppdaterar tidigare sparat skift.</small><p id=historyMessage role=status></p></details></div></section><div id=result aria-live=polite></div></main>
+<p id=note></p></details><div id=historySave><p id=autoHistoryStatus role=status>Automatisk sparning när skiftet pågår och alla platser har namn.</p><details><summary>Efterregistrera annan dag</summary><div class=history-controls><label>Skiftets datum<input id=historyDate type=date required></label><button type=button id=saveHistory>Spara skift</button></div><small>Samma lag, datum och starttid uppdaterar tidigare sparat skift.</small><p id=historyMessage role=status></p></details></div></section><div id=result aria-live=polite></div></main>
 <dialog id="personal" aria-labelledby="who"><div id="sheet"><button id="back" onclick="closeSchedule()">← Tillbaka till gruppen</button><div id="plan"></div></div></dialog>
 <script src="shift-history.js?v=20261221c"></script>
 <script>
@@ -254,6 +258,7 @@ $('msg').textContent='Ledig tid har satts till '+duration(Math.round(r))+(r%1?' 
 const {schedule,localDateKey,activeShiftDay,upsertHistory,chooseTeam}=window.ShiftHistory
 let currentSnapshot=null,snapshotComplete=false,armedDay='',lastAutoStatus=''
 function defaultHistoryDate(){
+ if(daily)return daily.date
  const d=new Date(),start=Number($('start').valueAsNumber)/60000
  const end=start+lengthMin-1440
  if(end>0&&d.getHours()*60+d.getMinutes()<end)d.setDate(d.getDate()-1)
@@ -267,6 +272,7 @@ function setAutoStatus(message,saved=false){
  $('autoHistoryStatus').dataset.saved=String(saved)
 }
 function autoSave(allowHidden=false,now=new Date()){
+ if(daily&&(!daily.start||activeShiftDay(daily,now)!==daily.date)){setAutoStatus('');return}
  if(!allowHidden&&document.hidden)return
  if(!currentSnapshot){setAutoStatus('Kontrollera skiftinställningarna.');return}
  if(!snapshotComplete){setAutoStatus('Välj namn på alla platser för automatisk sparning.');return}
@@ -301,10 +307,91 @@ function elapsedShiftSeconds(now,start){
  const seconds=now.getHours()*3600+now.getMinutes()*60+now.getSeconds()
  return (seconds-start*60+86400)%86400
 }
+var daily;let dayStamp=''
+function planned(date,team){
+ const {plannedWeeks,rotation,codes}=ShiftHistory
+ const d=new Date(date+'T00:00Z'), day=(d.getUTCDay()+6)%7
+ d.setUTCDate(d.getUTCDate()+3-day)
+ const week=Math.ceil(((d-Date.UTC(d.getUTCFullYear(),0,1))/86400000+1)/7)
+ const i=plannedWeeks.indexOf(week)
+ if(i<0)return {date,unknown:true}
+ const code=rotation[i%rotation.length][team-1][day]
+ if(!code)return {date}
+ const [start,end]=codes[code][1].split('–')
+ const min=t=>Number(t.slice(0,2))*60+Number(t.slice(3))
+ return {date,start,lengthMin:(min(end)-min(start)+1440)%1440}
+}
+function dailyKey(team,date){return 'skiftkollen.pass.'+team+'.'+date}
+function resolveDay(now){
+ const team=+$('lag').value
+ if(!team)return null
+ function at(offset){
+  const d=new Date(now);d.setDate(d.getDate()+offset)
+  const date=localDateKey(d)
+  try{
+   const v=JSON.parse(localStorage.getItem(dailyKey(team,date)))
+   if(v?.start && shiftLengths.includes(v.lengthMin))return {...v,date}
+  }catch{}
+  return planned(date,team)
+ }
+ const prev=at(-1)
+ if(prev.start && activeShiftDay(prev,now)===prev.date)return prev
+ const p=at(0)
+ if(!p.start)for(let i=1;i<=14;i++){
+  const n=at(i)
+  if(n.unknown)break
+  if(n.start){p.next=n;break}
+ }
+ return p
+}
+function rememberPass(source,date=daily?.date){
+ if(!date||!+$('lag').value||!$('start').value)return
+ try{localStorage.setItem(dailyKey($('lag').value,date),JSON.stringify({start:$('start').value,lengthMin,source}))}catch{}
+}
+function updateDay(){
+ const now=new Date()
+ daily=resolveDay(now)
+ dayStamp=localDateKey(now)+now.getHours()+'-'+now.getMinutes()
+ const p=daily,off=!!p&&!p.start
+ if(p){const saved=readSettings();const start=p.start||"";if(saved.start!==start||saved.lengthMin!==(p.lengthMin||0))saveSettings({start,lengthMin:p.lengthMin||0})}
+ $('result').hidden=off
+ $('summaryTime').hidden=off
+ if(off&&$('personal').open)$('personal').close()
+ if(p?.start){
+  $('start').value=p.start;lengthMin=p.lengthMin
+ }
+ $('dayTitle').textContent=!p?'Välj Mitt lag för automatiska tider':p.unknown?'Schema saknas':off?'Ledig idag':'Dagens skift · Lag '+$('lag').value
+ $('manual').hidden=!p||!!p.source
+ $('resetDay').hidden=!p?.source
+ $('dayInfo').textContent=!p?'Manuella tider':off?(p.next?'Nästa pass '+p.next.date+' kl. '+p.next.start:''):(p.source||'Lagschema')+' · '+p.date
+ $('summaryTime').textContent=duration(+$('minutes').value)+' jobb · '+duration(+$('rest').value)+' ledigt'
+ dailyClock()
+ window.alignFollowing?.()
+}
+function dailyClock(){
+ const p=daily
+ $('dayProgress').hidden=true
+ $('dayRange').textContent=''
+ if(!p?.start)return
+ const start=new Date(p.date+'T'+p.start),end=new Date(start)
+ end.setMinutes(end.getMinutes()+p.lengthMin)
+ const now=new Date(),active=now>=start&&now<end
+ $('dayRange').textContent=p.start+' – '+pad(end.getHours())+':'+pad(end.getMinutes())+' · '+duration(p.lengthMin)
+ $('dayProgress').hidden=!active
+ $('dayProgress').value=(now-start)/(end-start)
+ $('dayStatus').textContent=active?duration(Math.ceil((end-now)/60000))+' kvar':now<start?'Börjar om '+duration(Math.ceil((start-now)/60000)):'Avslutat'
+}
+$('manual').onclick=()=>{rememberPass('Manuellt',daily.start?daily.date:localDateKey(new Date()));render()}
+$('resetDay').onclick=()=>{try{localStorage.removeItem(dailyKey($('lag').value,daily.date))}catch{}render()}
+
 function render(){
+updateDay()
+$('timing').hidden=!!daily&&!daily.source
+$('dayStatus').hidden=!!daily&&!daily.start
+
 groupTick=()=>{}
 let dot=b=>'<i class="'+(b?'work':'free')+'"></i>'
-$('choices').innerHTML=shiftLengths.map(m=>'<button class="'+(m===lengthMin?'active':'')+'" onclick="lengthMin='+m+';saveSettings({lengthMin});render()">'+String(m/60).replace('.',',')+' h</button>').join('')
+$('choices').innerHTML=shiftLengths.map(m=>'<button class="'+(m===lengthMin?'active':'')+'" onclick="lengthMin='+m+';saveSettings({lengthMin});rememberPass(&apos;Manuellt&apos;);render()">'+String(m/60).replace('.',',')+' h</button>').join('')
 let n=+$('count').value,r=+$('rest').value,w=+$('minutes').value,L=lengthMin,s=$('start').valueAsNumber/60000
 editNames(n)
 $('result').innerHTML=''
@@ -381,6 +468,12 @@ $('plan').innerHTML=`<header>
 let tick=()=>{},groupTick=()=>{}
 function refreshClock(){
  if(document.hidden)return
+ const clock=new Date()
+ if(dayStamp!==localDateKey(clock)+clock.getHours()+'-'+clock.getMinutes()){
+  dayStamp=localDateKey(clock)+clock.getHours()+'-'+clock.getMinutes()
+  if(JSON.stringify(resolveDay(clock))!==JSON.stringify(daily))render()
+ }
+ dailyClock()
  groupTick()
  if($('personal').open)tick()
 }
@@ -416,9 +509,10 @@ window.onpopstate=e=>{
 $('lag').onchange=()=>{saveSettings({lag:Number($('lag').value)});render()}
 $('me').onchange=e=>{person=+e.target.value;saveSettings({person});render()}
 document.querySelectorAll('#start,#count,#minutes,#rest,#staff').forEach(x=>{
- const update=()=>{$('msg').textContent='';saveInput(x);if(x.id!=='staff')render()}
+ const update=()=>{$('msg').textContent='';saveInput(x);if(x.id==="start")rememberPass("Manuellt");if(x.id!=='staff')render()}
  x.addEventListener('input',update)
  x.addEventListener('change',update)
 })
 render()
-</script><script src="grupp.js?v=20261228d"></script></html>
+</script><script src="grupp.js?v=20261228e"></script></html>
+
