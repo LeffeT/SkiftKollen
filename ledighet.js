@@ -1,5 +1,5 @@
 (() => {
-  const endpoint = 'WORKER_URL'
+  const endpoint = 'https://skiftkollen-api.k8d65djrgp.workers.dev'
   const byId = id => document.getElementById(id)
   const status = byId('leaveStatus'), form = byId('leaveForm')
   const input = byId('leaveName'), team = byId('leaveTeam')
