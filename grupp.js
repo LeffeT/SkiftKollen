@@ -36,6 +36,16 @@
       !team() ? 'Välj Lag 1 eller Lag 2 under Mitt lag för att dela pass.' :
       following() ? 'Följer Lag '+team() : 'Lag '+team()+' · Dela tider och namn i platsordning. Min plats är personlig.')
   }
+  window.alignFollowing = () => {
+    if (!following() || !window.daily) return
+    const old=JSON.parse(state.base), next=snapshot()
+    if (!old || !next || !daily.start || daily.source==='Manuellt') return
+    if (JSON.stringify({...old,start:next.start,lengthMin:next.lengthMin})===signature()){
+      state.base=signature()
+      remember(state)
+    }
+  }
+  window.alignFollowing()
   window.groupControls = () => {
     if (following() && signature() !== state.base) {
       state=null
@@ -56,6 +66,7 @@
     for (const [id,value] of Object.entries({start,minutes,rest,count})) $(id).value=value
     saveSettings({start,minutes,rest,count,lengthMin,person})
     saveTeam()
+    window.rememberPass?.("Delat pass")
     render()
     return slot<0
   }
@@ -70,6 +81,7 @@
     if (mode==='auto' && state.base!==base) { state=null;remember(null);show('Lokala ändringar. Välj Dela pass eller Följ laget igen.');return }
     const body={action:'group',team:lag,date}
     if (mode==='send') {
+      if(window.daily && !daily.start)return show('Välj manuella tider för extraskift först.')
       body.shift=snapshot()
       if (!body.shift) return show('Kontrollera skifttiderna.')
       if (!confirm('Dela passet för Lag '+lag+' den '+date+' kl. '+body.shift.start+'? Tider och gruppens namn ersätter lagets senast delade pass.')) return
@@ -151,3 +163,4 @@
   setInterval(()=>{if(following()){if(confirmed && Date.now()-confirmed>=35000)show('Ej synkad · Väntar på uppdatering.');sync('auto')}},15000)
   window.groupControls()
 })()
+
