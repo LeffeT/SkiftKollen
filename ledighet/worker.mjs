@@ -16,7 +16,7 @@ export default {
     if (request.headers.get('Origin') !== origin) return fail(403)
     if (request.method === 'OPTIONS') return fail(204)
     if (request.method !== 'POST') return fail(405)
-    if (!env.LAGKOD || env.LAGKOD.length < 20 ||
+    if (!env.LAGKOD || env.LAGKOD.length < 11 ||
         request.headers.get('Authorization') !== 'Bearer '+env.LAGKOD) return fail(401)
     const body = await request.json().catch(()=>null)
     if (!validDay(body?.start)) return fail(400)
