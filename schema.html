@@ -20,14 +20,29 @@
 tfoot td{font-weight:750;font-size:18px}tfoot td:nth-child(2){background:#ffdf62}tfoot td:nth-child(3){background:#87d4a9}
 article p{font-size:13px;text-align:center;margin:0 10px 14px}
 #calendarYear{font-size:15px;color:white;border:1px solid #ffffff50;margin-top:8px;padding:4px 8px}#weekRange{margin-top:5px}.day-button{width:100%;height:auto;min-height:48px;text-align:left;background:transparent;padding:6px 1px;font-size:14px;font-weight:700;color:#12354a;overflow-wrap:anywhere;border-radius:6px}.day-button small{display:block;color:#567181;font-size:12px;font-weight:500;margin-top:3px}.day-button .saved-mark{display:block;color:#07695e;font-weight:700;font-size:12px;margin-top:4px}.day-button:focus-visible{outline:2px solid #008474}.day-button.has-record{background:#e5f6ef;padding:6px 4px}#weekHistory{color:#07695e;font-weight:650}#historyDialog{border:0;border-radius:18px;width:min(95vw,700px);max-height:90dvh;padding:0;background:#eff5f5;color:#12354a;box-shadow:0 12px 50px #102f4260}#historyDialog::backdrop{background:#102f4277}#historyDialog .history-top{background:#12354a;color:white;padding:16px;position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px}#historyDialog h2{margin:0;font-size:20px}#historyDialog .history-top button{flex-shrink:0;background:#ffffff25;font-size:22px}#historyBody{padding:12px}#historyBody .history-card{background:white;border-radius:14px;padding:14px;margin-bottom:12px}#historyBody h3{margin:0 0 6px;font-size:18px}#historyBody p{margin:8px 0;color:#486272}#historyBody .history-person{border-top:1px solid #e5ecee;margin:8px 0 0;border-radius:0;box-shadow:none;padding:0;overflow:visible}#historyBody summary{padding:10px 0;list-style-position:outside;margin-left:12px;cursor:pointer}#historyBody .person-line{display:flex;gap:8px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;font-size:15px}#historyBody .person-line small{font-weight:500;color:#496374}#historyBody .history-track{height:12px;border-radius:5px;display:flex;overflow:hidden;margin-top:8px}#historyBody .work{background:#137baf}#historyBody .free{background:#91e2c6}#historyBody .period-list{padding:0 0 8px 12px}#historyBody .period-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #eff4f5;font-size:14px}#historyBody .history-mine{background:#eff8f5;border-radius:8px;padding:0 8px}#historyBody .history-legend{font-size:13px;color:#496374}#historyBody .history-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
-.team-shift{display:block;width:100%;height:auto;min-height:44px;background:transparent;color:inherit;font:inherit;padding:5px 2px;border-radius:8px}.team-shift:focus-visible{outline:2px solid #008474}.team-history-mark{display:block;color:#07695e;font-size:12px;font-weight:750;margin:5px 0 0}.team-saved{box-shadow:inset 0 0 0 2px #06947b}.day-button.has-record{background:transparent;padding:6px 1px}</style>
+.team-shift{display:block;width:100%;height:auto;min-height:44px;background:transparent;color:inherit;font:inherit;padding:5px 2px;border-radius:8px}.team-shift:focus-visible{outline:2px solid #008474}.team-history-mark{display:block;color:#07695e;font-size:12px;font-weight:750;margin:5px 0 0}.team-saved{box-shadow:inset 0 0 0 2px #06947b}.day-button.has-record{background:transparent;padding:6px 1px} 
+.leaveTag{display:block;background:white;color:#734408;border:1px solid #e3bd78;border-radius:8px;font-size:13px;font-weight:750;padding:3px;margin:4px auto;overflow-wrap:anywhere;white-space:normal}
+#leaveForm{background:#fff;margin:12px;padding:12px;border-radius:14px}
+#leaveForm div,#leaveBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+#leaveForm input,#leaveForm select,#leaveForm button,#leaveConnect{padding:9px;border:1px solid #b2ccca;border-radius:9px;font:inherit;font-size:16px;background:white;color:#10354a;width:auto;max-width:100%;overflow-wrap:anywhere}
+#leaveForm input{flex:1;min-width:110px}
+#leaveForm #leaveSave,#leaveConnect{background:#07695e;color:white}
+#leaveBar{justify-content:space-between;font-size:14px}
+</style>
 <main><a href="./?v=20261221d">← Skiftkollen</a><h1>Lagschema</h1>
 <article><header><nav><button id=prev aria-label="Föregående vecka">‹</button><select id=week aria-label="Välj vecka"></select><button id=next aria-label="Nästa vecka">›</button></nav><label><select id=calendarYear aria-label="Välj år"></select></label><small id=weekRange></small><small id=same></small></header>
-<table aria-label="Veckans arbetspass"><thead><tr><th>Dag</th><th>Lag 1</th><th>Lag 2</th></tr></thead><tbody id=days></tbody><tfoot><tr id="sum"></tr></tfoot></table><p id=weekHistory>Tryck på en dag för historik.</p><p>Tiderna i tabellen är beräknade utan rastavdrag.</p></article>
+<table aria-label="Veckans arbetspass"><thead><tr><th>Dag</th><th>Lag 1</th><th>Lag 2</th></tr></thead><tbody id=days></tbody><tfoot><tr id="sum"></tr></tfoot></table><div id=leaveBar><span id=leaveStatus role=status></span><button id=leaveConnect>Lagkod</button></div><p id=weekHistory>Tryck på en dag för ledighet och historik.</p><p>Tiderna i tabellen är beräknade utan rastavdrag.</p></article>
 <details open><summary>Alla veckor</summary><div id=overview></div></details>
 <details><summary>Skifttider</summary><div id=legend></div></details>
-<footer>Planerat lagschema vecka 44–53 och 1–30 · Historik alla veckor · Nattpass visas på startdagen.</footer></main><dialog id=historyDialog aria-labelledby=historyTitle><div class=history-top><h2 id=historyTitle>Skifthistorik</h2><button id=closeHistory aria-label="Stäng historiken">×</button></div><div id=historyBody></div></dialog>
+<footer>Planerat lagschema vecka 44–53 och 1–30 · Historik alla veckor · Nattpass visas på startdagen.</footer></main><dialog id=historyDialog aria-labelledby=historyTitle><div class=history-top><h2 id=historyTitle>Skifthistorik</h2><button id=closeHistory aria-label="Stäng historiken">×</button></div><form id=leaveForm>
+<strong>Ledighet</strong><div id=leaveList></div>
+<div><select id=leaveTeam aria-label="Lag"><option value=1>Lag 1</option><option value=2>Lag 2</option></select>
+<input id=leaveName required maxlength=40 placeholder="Namn" aria-label="Namn" autocomplete=off>
+<button id=leaveSave>Lägg till</button></div>
+<small>Alla med lagkoden kan se och ta bort ledighet.</small>
+<div id=leaveMsg role=status></div></form><div id=historyBody></div></dialog>
 <script src="shift-history.js?v=20261221c"></script>
+<script src="ledighet.js"></script>
 <script>
 const $=id=>document.getElementById(id)
 const {codes,rotation,plannedWeeks,teamFor}=window.ShiftHistory
@@ -94,7 +109,8 @@ function show(w,save=false){
  $('days').querySelectorAll('[data-date]').forEach(btn=>{btn.onclick=()=>showDay(btn.dataset.date);btn.closest('tr').querySelectorAll('[data-lag]').forEach(cell=>{cell.onclick=()=>showDay(btn.dataset.date,Number(cell.dataset.lag))})})
  $('sum').innerHTML='<th scope=row>Totalt</th>'+(pair?pair.map(team=>'<td>'+fmt([...team].reduce((sum,k)=>sum+hours(codes[k][1]),0))+'</td>').join(''):'<td>–</td><td>–</td>')
  $('same').textContent=pair?'Samma schema vecka '+plannedWeeks.filter((v,j)=>j!==i&&j%10===i%10).join(', '):'Inget förinställt lagschema för veckan'
- $('weekHistory').textContent=historyReadFailed?'Historiken kunde inte läsas.':(count?count+' sparade skift · ':'')+'Tryck på ett lag eller en dag för historik.'
+ $('weekHistory').textContent=historyReadFailed?'Historiken kunde inte läsas.':(count?count+' sparade skift · ':'')+'Tryck på ett lag eller en dag för ledighet och historik.'
+ window.leaveWeek?.()
  Array.from($('overview').children).forEach((el,j)=>el.setAttribute('aria-current',w===j+1))
 }
 function changeYear(y,w,save=true){
@@ -128,6 +144,7 @@ function showDay(day,lag=0){
  $('historyTitle').textContent=date.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+(lag?' · Lag '+lag:'')
  const list=recordsOn(day,lag)
  $('historyBody').innerHTML=list.length?list.map(rec=>'<section class=history-card><h3>'+(teamFor(rec)?'Lag '+teamFor(rec):'Lag ej angivet')+' · '+rec.start+' – '+shiftTime(rec.start,rec.lengthMin)+'</h3><p>'+duration(rec.lengthMin)+' skift · '+rec.people.length+' personer<br>Jobbtid '+duration(Number(rec.workMin)||0)+' · Ledig tid '+duration(Number(rec.restMin)||0)+' per omgång</p><p class=history-legend><i class=work></i>Jobb &nbsp; <i class=free></i>Ledigt · Tryck på ett namn för tider</p>'+rec.people.map((p,i)=>personHistory(p,i,rec)).join('')+'</section>').join('')+'<p>Historiken visar sparade, beräknade skift – inte automatiskt uppmätt arbetstid.</p>':'<section class=history-card><h3>Inget sparat skift</h3><p>'+(lag?'Ingen historik för Lag '+lag+' den här dagen.':'Ingen historik för den här dagen.')+' Historiken sparas automatiskt för valt lag.</p></section>'
+ window.leaveDay?.()
  if(!$('historyDialog').open)$('historyDialog').showModal()
 }
 $('closeHistory').onclick=()=>$('historyDialog').close()
