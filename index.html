@@ -67,8 +67,13 @@ nav#choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#choices butto
 #groupSync button{flex:1;min-height:44px;font-size:15px;padding:8px;background:#07695e;color:white;border:1px solid #07695e;border-radius:9px}
 #groupSync #groupShare{background:white;color:#07695e}
 #groupSync small{display:block;color:#19495a;font-size:14px;line-height:1.35;margin-top:7px}
+#syncBar{clear:both;display:flex;align-items:center;justify-content:space-between;gap:10px;background:white;border-radius:14px;padding:8px 12px;margin:0 0 12px}
+#syncLabel{font-weight:650;font-size:14px;color:#8b4b12;line-height:1.35}
+#syncLabel[data-ok="true"]{color:#07695e}
+#homeCode{width:auto;min-height:44px;background:#07695e;color:white;font-size:16px;font-weight:700;padding:9px 16px;border-radius:10px}
 </style>
 <main><a id="calendarLink" href="schema.html?v=20261228c" style="float:right;color:#07695e;font-weight:650;font-size:15px;padding:8px 0;text-decoration:none">Lagschema →</a><h1>◷ Skift<span>kollen</span></h1>
+<div id="syncBar"><span id="syncLabel" role="status">Ej synkad</span><button type="button" id="homeCode">Lagkod</button></div>
 <section>Skiftlängd<nav id="choices"></nav>
 <div class=grid><label>Skiftstart<input id=start type=time required value="06:00"></label><label>Min plats<select id=me></select></label><label>Antal personer<input id=count type=number min=1 max=40 required value=5></label><label>Mitt lag<select id=lag><option value=0>Automatiskt</option><option value=1>Lag 1</option><option value=2>Lag 2</option></select></label></div>
 <details id=names><summary id=teamTitle>Dagens lag</summary>
@@ -416,4 +421,4 @@ document.querySelectorAll('#start,#count,#minutes,#rest,#staff').forEach(x=>{
  x.addEventListener('change',update)
 })
 render()
-</script><script src="grupp.js?v=1"></script></html>
+</script><script src="grupp.js?v=20261228d"></script></html>
