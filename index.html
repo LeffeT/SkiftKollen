@@ -86,9 +86,9 @@ nav#choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#choices butto
 <p id=summaryTime></p>
 <details id=options><summary>Skiftinställningar</summary>
 <button type=button id=manual>Ändra dagens tider</button><button type=button id=resetDay>Återgå till lagschemat</button>
-<div id=timing>Skiftlängd<nav id="choices"></nav><label>Skiftstart<input id=start type=time required value="06:00"></label></div><label>Antal personer<input id=count type=number min=1 max=40 required value=5></label><div class="grid times"><label>Jobbtid (min)<input type=number inputmode=numeric required min=1 max=720 id=minutes value=60></label><label>Ledig tid (min)<input type=number inputmode=numeric required min=0 max=1440 id=rest value=90></label></div>
+<label>Antal personer<input id=count type=number min=1 max=40 required value=5></label><div class="grid times"><label>Jobbtid (min)<input type=number inputmode=numeric required min=1 max=720 id=minutes value=60></label><label>Ledig tid (min)<input type=number inputmode=numeric required min=0 max=1440 id=rest value=90></label></div>
 <details><summary>Beräkna ledig tid från bemanning</summary><div class=grid><label>Jobbar samtidigt<input id=staff type=number min=1 max=40 required value=2></label><button onclick="calculate()">Räkna ut ledig tid</button></div><p id=msg></p></details>
-<p id=note></p></details><div id=historySave><p id=autoHistoryStatus role=status>Automatisk sparning när skiftet pågår och alla platser har namn.</p><details><summary>Efterregistrera annan dag</summary><div class=history-controls><label>Skiftets datum<input id=historyDate type=date required></label><button type=button id=saveHistory>Spara skift</button></div><small>Samma lag, datum och starttid uppdaterar tidigare sparat skift.</small><p id=historyMessage role=status></p></details></div></section><div id=result aria-live=polite></div></main>
+<p id=note></p></details><details id=extraTimes hidden><summary>Manuella tider</summary><div id=timing>Skiftlängd<nav id="choices"></nav><label>Skiftstart<input id=start type=time required value="06:00"></label></div></details><div id=historySave><p id=autoHistoryStatus role=status>Automatisk sparning när skiftet pågår och alla platser har namn.</p><details><summary>Efterregistrera annan dag</summary><div class=history-controls><label>Skiftets datum<input id=historyDate type=date required></label><button type=button id=saveHistory>Spara skift</button></div><small>Samma lag, datum och starttid uppdaterar tidigare sparat skift.</small><p id=historyMessage role=status></p></details></div></section><div id=result aria-live=polite></div></main>
 <dialog id="personal" aria-labelledby="who"><div id="sheet"><button id="back" onclick="closeSchedule()">← Tillbaka till gruppen</button><div id="plan"></div></div></dialog>
 <script src="shift-history.js?v=20261221c"></script>
 <script>
@@ -361,7 +361,7 @@ function updateDay(){
   $('start').value=p.start;lengthMin=p.lengthMin
  }
  $('dayTitle').textContent=!p?'Välj Mitt lag för automatiska tider':p.unknown?'Schema saknas':off?'Ledig idag':'Dagens skift · Lag '+$('lag').value
- $('manual').hidden=!p||!!p.source
+ $('manual').hidden=!p||p.source==='Manuellt'
  $('resetDay').hidden=!p?.source
  $('dayInfo').textContent=!p?'Manuella tider':off?(p.next?'Nästa pass '+p.next.date+' kl. '+p.next.start:''):(p.source||'Lagschema')+' · '+p.date
  $('summaryTime').textContent=duration(+$('minutes').value)+' jobb · '+duration(+$('rest').value)+' ledigt'
@@ -381,12 +381,13 @@ function dailyClock(){
  $('dayProgress').value=(now-start)/(end-start)
  $('dayStatus').textContent=active?duration(Math.ceil((end-now)/60000))+' kvar':now<start?'Börjar om '+duration(Math.ceil((start-now)/60000)):'Avslutat'
 }
-$('manual').onclick=()=>{rememberPass('Manuellt',daily.start?daily.date:localDateKey(new Date()));render()}
+$('manual').onclick=()=>{rememberPass('Manuellt',daily.start?daily.date:localDateKey(new Date()));render();$('extraTimes').open=true;$('options').open=false}
 $('resetDay').onclick=()=>{try{localStorage.removeItem(dailyKey($('lag').value,daily.date))}catch{}render()}
 
 function render(){
 updateDay()
-$('timing').hidden=!!daily&&!daily.source
+$('extraTimes').hidden=!!daily&&daily.source!=='Manuellt'
+ if($('extraTimes').hidden)$('extraTimes').open=false
 $('dayStatus').hidden=!!daily&&!daily.start
 
 groupTick=()=>{}
