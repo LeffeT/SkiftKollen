@@ -226,7 +226,7 @@ function editNames(n){
  if(teamRenderKey===signature)return
  teamRenderKey=signature
  $('teamTitle').textContent='Dagens lag ('+n+') · '+roster.slice(0,n).filter(Boolean).length+' valda'
- $('teamHint').textContent=selectedName?'Välj plats för '+selectedName+'.':'Dra ett namn till en plats, eller tryck på namnet och sedan på platsen.'
+ $('teamHint').textContent=selectedName?'Välj plats för '+selectedName+'.':'Dra ett namn till en plats, eller tryck på namnet och sedan på platsen, när du har valt alla platser tryck på klar.'
  const pool=$('namePool'),box=$('people');pool.replaceChildren();box.replaceChildren()
  if(!namePool.length){const p=document.createElement('p');p.className='name-hint';p.textContent='Lägg till namn med Ändra namnlista.';pool.append(p)}
  for(const name of namePool){
