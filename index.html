@@ -83,6 +83,32 @@ nav#choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#choices butto
 .profile-picker label::after{content:"";position:absolute;right:5px;bottom:26px;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);pointer-events:none}
 .profile-picker label+label::after{bottom:24px}
 .profile-picker select:focus-visible{outline:2px solid #008474;outline-offset:1px}
+/* Enhetlig typografi – endast visuella regler. */
+:root{--text-key:24px;--text-heading:18px;--text-body:16px;--text-meta:14px}
+body{font-size:var(--text-body);font-weight:400}
+b,strong,h1,h2,h3{font-weight:600}
+small,label{font-size:var(--text-meta)}
+h1{font-size:var(--text-key)}
+h2,#dayTitle,#sheet h1,#historySave h2{font-size:var(--text-heading);font-weight:600}
+strong,#sheet strong,#dayRange{font-size:var(--text-key);font-weight:600;line-height:1.25}
+#dayRange{font-size:var(--text-key)!important;font-weight:500}
+#calendarLink{font-size:var(--text-body)!important;font-weight:500!important}
+#dayInfo,#syncLabel,#groupNow,#groupSync small,#autoHistoryStatus,#historyMessage,#historySave small,#localTime{font-size:var(--text-meta);font-weight:400}
+#syncLabel,#groupNow,#autoHistoryStatus[data-saved=true]{font-weight:500}
+#dayStatus,#summaryTime,p,button,input,select,summary,.row,.summary,.summary footer,#back{font-size:var(--text-body)}
+#summaryTime{font-weight:400}
+button,summary,.summary footer,#back,#names summary,#historySave summary,#homeCode,#groupSync button{font-weight:500}
+.profile-picker .profile-caption{font-size:var(--text-meta);font-weight:400}
+.profile-picker .profile-team-title,.profile-picker .profile-separator,.profile-picker select{font-size:var(--text-body);font-weight:500}
+.row b:first-child,.summary .line b{font-size:var(--text-body);font-weight:600}
+.row b:last-child,.row small,.slot small,.slot span,.slot[aria-current] span{font-size:var(--text-meta);font-weight:500}
+#groupNow,#sheet #localTime{font-weight:500}
+.slot b,#statusNow,#remaining{font-size:var(--text-body);font-weight:600}
+.slot[aria-current] small:after{font-weight:500}
+#choices button,#names .name-head b,#names .plain,#names .name-chip,#names .team-place b,#historySave button,#groupSync button,#homeCode{font-size:var(--text-body);font-weight:500}
+#names .name-hint,#names .team-place small{font-size:var(--text-meta);font-weight:400}
+#names .remove-slot{font-size:var(--text-heading)}
+.name-ghost{font-size:var(--text-body);font-weight:500}
 </style>
 <main><a id="calendarLink" href="schema.html?v=20261228c" style="float:right;color:#07695e;font-weight:650;font-size:15px;padding:8px 0;text-decoration:none">Lagschema →</a><h1>◷ Skift<span>kollen</span></h1>
 <div id="syncBar"><span id="syncLabel" role="status">Ej synkad</span><button type="button" id="homeCode">Lagkod</button></div>
