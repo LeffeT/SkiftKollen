@@ -30,6 +30,23 @@ article p{font-size:13px;text-align:center;margin:0 10px 14px}
 #leaveBar{justify-content:space-between;font-size:14px;margin:0 0 12px;padding:8px 12px;background:white;border-radius:14px;color:#07695e;font-weight:650}
 #leaveStatus{flex:1;min-width:120px}
 #leaveConnect{min-height:44px;padding-inline:16px;font-weight:700}
+/* Enhetlig typografi – endast visuella regler. */
+:root{--text-key:24px;--text-heading:18px;--text-body:16px;--text-meta:14px}
+body{font-size:var(--text-body);font-weight:400}
+b,strong,h1,h2,h3{font-weight:600}
+small,label{font-size:var(--text-meta)}
+h1{font-size:var(--text-key)}
+h2,h3,#historyDialog h2,#historyBody h3{font-size:var(--text-heading);font-weight:600}
+a,summary,button,input,select,th,#historyBody .person-line,#leaveForm strong{font-size:var(--text-body);font-weight:500}
+header nav button,#historyDialog .history-top button{font-size:var(--text-key)}
+#week{font-size:var(--text-heading);font-weight:600}
+#calendarYear{font-size:var(--text-body);font-weight:500}
+header small,#weekRange,#same,th:first-child,td small,td.off,.hours,.day-button,.day-button small,.day-button .saved-mark,.team-history-mark,.leaveTag,#overview button,p,article p,#historyBody .period-row,#historyBody .history-legend,footer,#leaveBar{font-size:var(--text-meta)}
+.day-button,.day-button .saved-mark,.team-history-mark,.leaveTag,.hours,#overview button,#weekHistory,#leaveBar{font-weight:500}
+td b,.team-shift b{font-size:var(--text-body);font-weight:600}
+td small,.day-button small,#historyBody .person-line small,article p,footer{font-weight:400}
+tfoot td{font-size:var(--text-heading);font-weight:600}
+#historyBody summary,#leaveConnect,#leaveForm input,#leaveForm select,#leaveForm button{font-size:var(--text-body);font-weight:500}
 </style>
 <main><a href="./?v=20261228d">← Skiftkollen</a><h1>Lagschema</h1>
 <div id=leaveBar><span id=leaveStatus role=status></span><button id=leaveConnect>Lagkod</button></div>
